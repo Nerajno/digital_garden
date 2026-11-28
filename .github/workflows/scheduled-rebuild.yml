@@ -1,0 +1,32 @@
+name: Scheduled rebuild
+
+# Dormant (#66) is computed from site.time, which is fixed at build time, so a note
+# only crosses the dormant window when the site rebuilds. This triggers a Netlify
+# production deploy weekly, even in weeks with no pushes. Netlify does the build;
+# this job only calls the build hook.
+#
+# One-time setup: Netlify > Site configuration > Build & deploy > Build hooks, add
+# "scheduled-rebuild" on main, then save its URL as the Actions secret
+# NETLIFY_BUILD_HOOK. Without the secret (e.g. forks) the job skips with a notice.
+
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build hook
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::notice::NETLIFY_BUILD_HOOK is not set; skipping the scheduled rebuild."
+            exit 0
+          fi
+          curl -fsS -X POST -d '{}' "$NETLIFY_BUILD_HOOK" > /dev/null
+          echo "Netlify build hook triggered."
