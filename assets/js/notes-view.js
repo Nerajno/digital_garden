@@ -24,7 +24,8 @@
     var q = input.value.trim().toLowerCase();
     all('[data-item]').forEach(function (it) { it.hidden = !!q && it.dataset.search.indexOf(q) === -1; });
     all('[data-group]').forEach(function (g) { g.hidden = !!q && !g.querySelector('[data-item]:not([hidden])'); });
-    var shown = all('[data-view="' + current + '"] [data-item]:not([hidden])').length;
+    // Start here cards sit outside both views, so count them too (#80).
+    var shown = all('[data-view="' + current + '"] [data-item]:not([hidden]), .start-here [data-item]:not([hidden])').length;
     empty.textContent = q && !shown ? 'No notes match “' + input.value.trim() + '”.' : '';
   }
 
