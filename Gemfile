@@ -38,4 +38,8 @@ gem "logger"
 gem "bigdecimal"
 
 # Unit tests for the content and repo checks (#47): script/test.sh
-gem "minitest", "~> 5.25", group: :test
+group :test do
+  gem "minitest", "~> 5.25"
+  # Internal links, images and alt text in _site (#47): script/check-build.sh
+  gem "html-proofer", "~> 5.0"
+end
