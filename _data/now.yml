@@ -1,23 +1,26 @@
 # Homepage "Now tending" card and Rolodex teaser.
-# Edit this file to update the homepage — no HTML changes needed.
-# Dates: YYYY-MM-DD. Stages: seedling | budding | evergreen.
+# Edit this file to update the homepage: no HTML changes needed.
+# Dates: YYYY-MM-DD. Stages: sprout | budding | bloom | fruit, matching the linked
+# note's track (projects/work notes: fruit, never bloom; others: bloom, never fruit).
+# Dormant and composted are computed or set on notes, never here. When an item links
+# to a note, the card shows that note's computed stage; `stage` is the fallback.
 
-quarter: Q1 2026
-updated: 2026-10-06
+quarter: Q4 2026
+updated: 2026-11-27
 work_notes:
-  title: Q1 2026 work notes
-  url: /note/Work-Notes-Q1-26
+  title: All work notes
+  url: /notes#shelf-work-notes
 
 items:
-  - title: Portfolio v3 → VWC checklist
-    url: /note/Stuff-Building-2025
+  - title: Garden two-track rebrand (Bloom / Fruit)
+    url: /note/Garden-Design-Decisions
     stage: budding
-  - title: Tiny Desk API rebuild
-    url: /note/Work-Notes-Q1-26
-    stage: seedling
-  - title: Rolodex → atomic concept notes
+  - title: Draft and preview flags for the portfolio blog
+    url: /note/Draft-and-Preview-Flags-for-Blog-Posts
+    stage: sprout
+  - title: Rolodex, now 21 terms
     url: /note/Rolodex
-    stage: seedling
+    stage: budding
 
 # Two terms shown in "From the Rolodex" on the homepage.
 rolodex:

@@ -36,12 +36,12 @@ title: All notes
   </header>
 
   {%- if start_here.size > 0 %}
-  <section class="start-here" aria-labelledby="start-here-title">
+  <section class="start-here" aria-labelledby="start-here-title" data-group>
     <h2 class="start-here__title" id="start-here-title">Start here</h2>
     <ol class="start-here__list">
       {%- for n in start_here %}
       {%- assign blurb = n.start_here_blurb | default: n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 18 | replace: "{terms}", site.data.terms.size %}
-      <li class="start-here__card{% if forloop.first %} start-here__card--lead{% endif %}">
+      <li class="start-here__card{% if forloop.first %} start-here__card--lead{% endif %}" data-item data-search="{{ n.title | append: ' ' | append: blurb | downcase | escape }}">
         <a class="start-here__link" href="{{ n.url | relative_url }}">
           <span class="start-here__label">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}{% if n.start_here_label %} · {{ n.start_here_label }}{% endif %}</span>
           <span class="start-here__name">{{ n.title }}</span>
