@@ -56,4 +56,38 @@ class RepoRulesTest < Minitest::Test
   def test_commented_redirect_does_not_count
     assert_equal 1, redirects([change("_notes/Public/Old Note.md")], "# /note/Old-Note  /note/New  301\n").size
   end
+
+  # privacy
+
+  def test_private_path_fails
+    findings = RepoRules.private_paths(paths: ["_notes/200 Private/x.md", "_notes/000 Inbox/y.md"])
+    assert_equal ["_notes/200 Private/x.md", "_notes/000 Inbox/y.md"], findings.map(&:path)
+    assert_match(/git rm --cached/, findings.first.message)
+  end
+
+  def test_public_path_ok
+    assert_empty RepoRules.private_paths(paths: ["_notes/Public/x.md", "README.md"])
+  end
+
+  def test_denylist_whole_word_case_insensitive
+    files = [{ path: "a.md", text: "fine\nWorked at Acme Corp\nacmeish tool\n" }]
+    findings = RepoRules.denylist(files: files, terms: ["acme"])
+    assert_equal [["a.md", 2]], findings.map { |f| [f.path, f.line] }
+  end
+
+  def test_denylist_multi_word_term
+    files = [{ path: "a.md", text: "client Big Bank here\n" }]
+    assert_equal 1, RepoRules.denylist(files: files, terms: ["big bank"]).size
+  end
+
+  def test_privacy_message_hides_term
+    files = [{ path: "a.md", text: "Acme\n" }]
+    finding = RepoRules.denylist(files: files, terms: ["other", "Acme"]).first
+    assert_includes finding.message, "#2"
+    refute_match(/acme/i, finding.to_s)
+  end
+
+  def test_empty_denylist_no_findings
+    assert_empty RepoRules.denylist(files: [{ path: "a.md", text: "Acme\n" }], terms: [])
+  end
 end

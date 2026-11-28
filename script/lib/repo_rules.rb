@@ -37,4 +37,30 @@ module RepoRules
       Finding.new("_redirects", 0, "#{c[:old_path]} was renamed or deleted; add \"#{url}  <new url>  301\" to _redirects")
     end
   end
+
+  PRIVATE_DIRS = ["_notes/000 Inbox/", "_notes/200 Private/"].freeze
+
+  def private_paths(paths:)
+    paths.select { |p| p.start_with?(*PRIVATE_DIRS) }.map do |p|
+      Finding.new(p, 0, "private note is committed; remove it from git (git rm --cached)")
+    end
+  end
+
+  # files: [{path:, text:}]. Findings name the entry number, never the term:
+  # CI logs on a public repo are public.
+  def denylist(files:, terms:)
+    patterns = terms.each_with_index.map do |term, i|
+      words = term.split.map { |w| Regexp.escape(w) }.join("\\s+")
+      [/(?<![\p{L}\p{N}])#{words}(?![\p{L}\p{N}])/i, i + 1]
+    end
+    return [] if patterns.empty?
+
+    files.flat_map do |f|
+      f[:text].each_line.with_index(1).flat_map do |line, n|
+        patterns.select { |re, _| line.match?(re) }.map do |_, i|
+          Finding.new(f[:path], n, "matches denylist entry ##{i}")
+        end
+      end
+    end
+  end
 end
