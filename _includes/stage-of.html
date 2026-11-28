@@ -1,0 +1,23 @@
+{%- comment -%}
+  Outputs the one stage word to show for a note (two-track stages, #66).
+  Usage: {%- capture s -%}{%- include stage-of.html note=n -%}{%- endcapture -%}
+  - composted always wins
+  - no `tended` means never dormant: the written stage is shown
+  - tended longer ago than site.garden.dormant_after_days (_config.yml) is dormant
+  - otherwise the written stage
+{%- endcomment -%}
+{%- assign so_note = include.note -%}
+{%- if so_note.stage == "composted" -%}
+composted
+{%- elsif so_note.tended == nil -%}
+{{- so_note.stage -}}
+{%- else -%}
+{%- assign so_now = site.time | date: '%s' | plus: 0 -%}
+{%- assign so_tended = so_note.tended | date: '%s' | plus: 0 -%}
+{%- assign so_days = so_now | minus: so_tended | divided_by: 86400 -%}
+{%- if so_days > site.garden.dormant_after_days -%}
+dormant
+{%- else -%}
+{{- so_note.stage -}}
+{%- endif -%}
+{%- endif -%}
