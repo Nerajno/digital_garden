@@ -30,7 +30,8 @@ title: All notes
     })(document.currentScript.parentNode);
   </script>
   <header class="notes-head">
-    <p class="notes-meta">{{ notes.size }} notes · last tended <time datetime="{{ last_tended }}">{{ last_tended | date: '%-d %b %Y' }}</time></p>
+    {%- assign shelved_count = notes.size | minus: start_here.size %}
+    <p class="notes-meta">{{ notes.size }} notes{% if start_here.size > 0 %} · {{ start_here.size }} to start with, {{ shelved_count }} on the shelves{% endif %} · last tended <time datetime="{{ last_tended }}">{{ last_tended | date: '%-d %b %Y' }}</time></p>
     <h1 class="notes-title">{{ page.title }}</h1>
     <p class="notes-intro">Notes from a junior front-end developer growing into a technical consultant. Start with the three below, then browse by type, or see how far along everything is.</p>
   </header>
@@ -41,7 +42,7 @@ title: All notes
     <ol class="start-here__list">
       {%- for n in start_here %}
       {%- assign blurb = n.start_here_blurb | default: n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 18 | replace: "{terms}", site.data.terms.size %}
-      <li class="start-here__card{% if forloop.first %} start-here__card--lead{% endif %}" data-item data-search="{{ n.title | append: ' ' | append: blurb | downcase | escape }}">
+      <li class="start-here__card{% if forloop.first %} start-here__card--lead{% endif %}" data-item data-search="{% capture sh_id %}{% include stage-of.html note=n %}{% endcapture %}{% assign sh_stage = site.data.stages | where: 'id', sh_id | first %}{% assign sh_type = site.data.note_types | where: 'id', n.type | first %}{{ n.title | append: ' ' | append: blurb | append: ' ' | append: sh_stage.label | append: ' ' | append: sh_type.label | downcase | escape }}">
         <a class="start-here__link" href="{{ n.url | relative_url }}">
           <span class="start-here__label">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}{% if n.start_here_label %} · {{ n.start_here_label }}{% endif %}</span>
           <span class="start-here__name">{{ n.title }}</span>

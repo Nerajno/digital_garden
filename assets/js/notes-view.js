@@ -42,7 +42,11 @@
     all('[data-group]').forEach(function (g) { g.hidden = !!q && !g.querySelector('[data-item]:not([hidden])'); });
     // Start here cards sit outside both views, so count them too (#80).
     var shown = all('[data-view="' + current + '"] [data-item]:not([hidden]), .start-here [data-item]:not([hidden])').length;
-    empty.textContent = q && !shown ? 'No notes match “' + input.value.trim() + '”.' : '';
+    // Live region (#86): say how many match, and give a next step when nothing does.
+    var typed = input.value.trim();
+    if (!q) empty.textContent = '';
+    else if (!shown) empty.textContent = 'No notes match “' + typed + '”. Try a shorter word, a stage like “sprout”, or the Rolodex for single terms.';
+    else empty.textContent = shown + (shown === 1 ? ' note matches' : ' notes match') + ' “' + typed + '”.';
   }
 
   all('[data-view-btn]').forEach(function (b) {

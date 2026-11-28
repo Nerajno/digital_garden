@@ -1,7 +1,9 @@
 {%- comment -%}
   /notes "By type" view: one shelf (table) per type in _data/note_types.yml, then "Other" for
   notes with a missing or unknown type. Expects `notes` (feed: show) from pages/notes.md.
-  Notes featured in "Start here" are left off the shelves; empty shelves are not shown.
+  Notes featured in "Start here" are left off the shelves. A shelf whose only notes are featured
+  keeps its heading with a one-line pointer to Start here (#83), so every type has a shelf; a type
+  with no shown notes at all is not shown.
   Work notes run newest first; other shelves A–Z. Tended falls back to date.
 {%- endcomment -%}
 {%- assign shelf_ids = site.data.note_types | map: "id" -%}
@@ -27,6 +29,16 @@
       {%- assign shelf_notes = shelved | where: "type", shelf_id | sort_natural: "title" -%}
     {%- endif -%}
   {%- endif -%}
+  {%- assign featured = notes | where_exp: "n", "n.start_here" | where: "type", shelf_id -%}
+  {%- if shelf_notes.size == 0 and featured.size > 0 and shelf_id != "other" %}
+  <section class="notes-shelf notes-shelf--pointer" aria-labelledby="shelf-{{ shelf_id }}" data-group>
+    <div class="notes-shelf__head">
+      <h3 class="notes-shelf__title" id="shelf-{{ shelf_id }}">{{ shelf_label }}</h3>
+      {%- if shelf_blurb != "" %}<p class="notes-shelf__blurb">{{ shelf_blurb }}</p>{% endif %}
+    </div>
+    <p class="notes-shelf__pointer">{% for n in featured %}{% if forloop.last and forloop.length > 1 %} and {% elsif forloop.index > 1 %}, {% endif %}<a href="{{ n.url | relative_url }}">{{ n.title }}</a>{% endfor %} {% if featured.size == 1 %}is{% else %}are{% endif %} in <a href="#start-here-title">Start here</a>, above.</p>
+  </section>
+  {%- endif %}
   {%- if shelf_notes.size > 0 %}
   <section class="notes-shelf" aria-labelledby="shelf-{{ shelf_id }}" data-group>
     <div class="notes-shelf__head">
@@ -38,18 +50,25 @@
            which makes some browsers drop native table semantics. {%- endcomment %}
       <table class="notes-table" role="table">
         <thead role="rowgroup">
-          <tr role="row"><th scope="col" role="columnheader">Note</th><th scope="col" role="columnheader">Stage</th><th scope="col" role="columnheader">Tended</th></tr>
+          <tr role="row"><th scope="col" role="columnheader">Note</th><th scope="col" role="columnheader">Stage</th><th scope="col" role="columnheader"><abbr title="Last meaningful edit">Tended</abbr></th></tr>
         </thead>
         <tbody role="rowgroup">
           {%- for n in shelf_notes %}
           {%- assign tended = n.tended | default: n.date -%}
           {%- assign gist = n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 24 %}
-          <tr role="row" data-item data-search="{{ n.title | append: ' ' | append: gist | downcase | escape }}">
+          {%- capture shown_id -%}{%- include stage-of.html note=n -%}{%- endcapture -%}
+          {%- assign shown = site.data.stages | where: "id", shown_id | first -%}
+          {%- assign written = site.data.stages | where: "id", n.stage | first -%}
+          {%- comment -%} Search covers stage and type too (#86), from _data, never a hardcoded list {%- endcomment -%}
+          {%- capture search_text -%}{{ n.title }} {{ gist }} {{ shown.label }} {{ written.label }} {{ shelf_label }}{%- endcapture -%}
+          {%- comment -%} The Concepts shelf already says "Concept", so drop the title prefix there (display only) {%- endcomment -%}
+          {%- if shelf_id == "concept" -%}{%- assign row_title = n.title | remove_first: "Concept: " -%}{%- else -%}{%- assign row_title = n.title -%}{%- endif %}
+          <tr role="row" data-item data-search="{{ search_text | downcase | escape }}">
             <td role="cell">
-              <a class="notes-table__title" href="{{ n.url | relative_url }}">{{ n.title }}</a>
+              <a class="notes-table__title" href="{{ n.url | relative_url }}">{{ row_title }}</a>
               <p class="notes-table__excerpt">{{ gist }}</p>
             </td>
-            <td role="cell">{% if n.stage %}<span class="stage-chip stage-chip--{{ n.stage }}">{{ n.stage | capitalize }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
+            <td role="cell">{% if shown %}<span class="stage-chip stage-chip--{{ shown.id }}">{{ shown.label }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
             <td role="cell"><time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></td>
           </tr>
           {%- endfor %}
