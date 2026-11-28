@@ -19,6 +19,9 @@ conventions from the whole repo. If something here is wrong, fix this file in th
   build. CSS/JS are served `max-age=0, must-revalidate` (filenames aren't hashed) — never give
   them a long cache. Redirects go in `_redirects` (published via `include:` in `_config.yml`) — every renamed
   or moved note gets a `301` line there.
+- **Weekly rebuild:** `.github/workflows/scheduled-rebuild.yml` calls a Netlify build hook
+  (secret `NETLIFY_BUILD_HOOK`) every Monday, because Dormant is computed from the build time and
+  a note only turns Dormant when the site rebuilds. Run it by hand from the Actions tab.
 
 ## Build and run
 
