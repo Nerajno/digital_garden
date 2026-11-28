@@ -199,6 +199,20 @@
                 <div class="note-grid">
                     <article class="note-article note-page-section{% if page.format == 'list' %} note-article--list{% endif %}">
                         {%- include Content.html -%}
+                        {%- comment -%} Tending log (#89): optional `log:` in front matter, a list of one-key maps
+                             (YYYY-MM-DD: what I did), oldest first. Nothing renders without one. {%- endcomment -%}
+                        {%- if page.log and page.log.size > 0 -%}
+                        <section class="tending-log" aria-labelledby="tending-log-title">
+                            <h2 class="tending-log__title" id="tending-log-title">Tending log</h2>
+                            <ol class="tending-log__list">
+                                {%- for entry in page.log -%}
+                                {%- for pair in entry -%}
+                                <li><time datetime="{{ pair[0] | date: '%Y-%m-%d' }}">{{ pair[0] | date: '%-d %b %Y' }}</time> <span>{{ pair[1] }}</span></li>
+                                {%- endfor -%}
+                                {%- endfor -%}
+                            </ol>
+                        </section>
+                        {%- endif -%}
                     </article>
                     <aside class="note-sidebar" aria-label="About this note">
                         {%- if valid_stage -%}
@@ -207,6 +221,10 @@
                         {%- assign stages = "sprout,budding," | append: payoff | split: "," -%}
                         {%- assign current_index = 0 -%}
                         {%- for s in stages -%}{%- if s == page.stage -%}{%- assign current_index = forloop.index -%}{%- endif -%}{%- endfor -%}
+                        {%- comment -%} Origin (#88): how the note got here, shown as words on the step it starts at.
+                             Absent = seed. A graft starts at budding, so sprout reads as skipped. {%- endcomment -%}
+                        {%- assign origin = site.data.origins | where: "id", page.origin | first -%}
+                        {%- unless origin -%}{%- assign origin = site.data.origins | where: "id", "seed" | first -%}{%- endunless -%}
                         <section class="note-card" aria-labelledby="growth-title">
                             <h2 id="growth-title" class="note-card__title">Growth</h2>
                             <ol class="growth">
@@ -218,9 +236,10 @@
                                     <span class="growth__dot" aria-hidden="true"></span>
                                     {%- assign step = site.data.stages | where: "id", s | first -%}
                                     <span>{{ step.label }}
-                                    {%- if state == "future" and page.stage != "composted" -%}&nbsp;· not yet
+                                    {%- if s == "sprout" and origin.starts_at != "sprout" -%}&nbsp;· <span class="growth__origin">skipped, {{ origin.verb | downcase }}</span>
+                                    {%- elsif state == "future" and page.stage != "composted" -%}&nbsp;· not yet
                                     {%- elsif state == "future" -%}
-                                    {%- elsif s == "sprout" and page.date -%}&nbsp;· <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time>
+                                    {%- elsif s == origin.starts_at and page.date -%}&nbsp;· <span class="growth__origin" title="{{ origin.meaning }}">{{ origin.verb }} <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time></span>
                                     {%- elsif state == "current" and page.tended -%}&nbsp;· <time datetime="{{ page.tended | date: '%Y-%m-%d' }}">{{ page.tended | date: '%-d %b %Y' }}</time>
                                     {%- endif -%}</span>
                                 </li>

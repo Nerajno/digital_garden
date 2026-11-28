@@ -13,6 +13,7 @@
     root.setAttribute('data-js-view', view);
     all('[data-view]').forEach(function (el) { el.hidden = el.dataset.view !== view; });
     all('[data-view-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view)); });
+    syncWraps();
     if (save) {
       var params = new URLSearchParams(location.search);
       params.set('view', view);
@@ -20,11 +21,27 @@
     }
   }
 
+  // Shelf table wraps ship with role="region" + tabindex="0" so they stay keyboard-scrollable
+  // without JS. Drop both where the table fits, so there are no dead Tab stops (#84).
+  function syncWraps() {
+    all('.notes-table-wrap').forEach(function (w) {
+      if (w.offsetParent === null) return; // hidden view: measure when it is shown
+      if (w.scrollWidth > w.clientWidth) {
+        w.setAttribute('role', 'region');
+        w.setAttribute('tabindex', '0');
+      } else {
+        w.removeAttribute('role');
+        w.removeAttribute('tabindex');
+      }
+    });
+  }
+
   function filter() {
     var q = input.value.trim().toLowerCase();
     all('[data-item]').forEach(function (it) { it.hidden = !!q && it.dataset.search.indexOf(q) === -1; });
     all('[data-group]').forEach(function (g) { g.hidden = !!q && !g.querySelector('[data-item]:not([hidden])'); });
-    var shown = all('[data-view="' + current + '"] [data-item]:not([hidden])').length;
+    // Start here cards sit outside both views, so count them too (#80).
+    var shown = all('[data-view="' + current + '"] [data-item]:not([hidden]), .start-here [data-item]:not([hidden])').length;
     empty.textContent = q && !shown ? 'No notes match “' + input.value.trim() + '”.' : '';
   }
 
@@ -32,6 +49,8 @@
     b.addEventListener('click', function () { show(b.dataset.viewBtn, true); filter(); });
   });
   input.addEventListener('input', filter);
+  var resizeTimer;
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(syncWraps, 150); });
   all('[data-js-only]').forEach(function (el) { el.hidden = false; });
   all('[data-no-js]').forEach(function (el) { el.hidden = true; });
   show(new URLSearchParams(location.search).get('view'), false);
