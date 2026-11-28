@@ -3,7 +3,7 @@ title: "{{title}}"
 feed: hide
 date: {{date:YYYY-MM-DD}}
 tended: {{date:YYYY-MM-DD}}
-stage: seedling
+stage: sprout
 type: projects
 summary: "[One line for /notes: what this is and why it exists]"
 ---

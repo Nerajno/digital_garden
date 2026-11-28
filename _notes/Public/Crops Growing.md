@@ -2,7 +2,7 @@
 title: Crops Growing
 feed: show
 date: 2025-05-08
-stage: seedling
+stage: sprout
 tended: 2025-09-06
 type: meta
 start_here: 1
