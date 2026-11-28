@@ -663,6 +663,21 @@ p.meta-title { margin: 0; }
     .rolodex-teaser__head { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
 }
 
+/* Composted banner (#73): the note was retired on purpose; says why. Uses the
+   composted chip pair (9.2:1 light, 9.1:1 dark), no new token. */
+.note-banner {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+}
+.note-banner p { margin: 0; }
+.note-banner--composted {
+    background: var(--chip-composted-bg);
+    color: var(--chip-composted-ink);
+}
+.note-banner__label { font-weight: 600; }
+
 /* 07. Footer --------------------------------------------------------------- */
 .garden-footer {
     border-top: 1px solid var(--line);

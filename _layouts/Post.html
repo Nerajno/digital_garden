@@ -190,6 +190,11 @@
                     <p class="note-resting">Resting at {{ written_stage.label }}, untended for {{ resting_days }} days.</p>
                     {%- endif -%}
                     {%- endif -%}
+                    {%- if page.stage == "composted" -%}
+                    <div class="note-banner note-banner--composted" role="note">
+                        <p><strong class="note-banner__label">Composted.</strong> {{ page.composted_reason | escape }}</p>
+                    </div>
+                    {%- endif -%}
                 </header>
                 <div class="note-grid">
                     <article class="note-article note-page-section{% if page.format == 'list' %} note-article--list{% endif %}">
