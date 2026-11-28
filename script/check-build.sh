@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-bundle exec jekyll build > /tmp/jekyll.log 2>&1
+if ! bundle exec jekyll build > /tmp/jekyll.log 2>&1; then
+  tail -n 20 /tmp/jekyll.log; echo "BUILD FAILED"; exit 1
+fi
 if grep -iE 'error|warn' /tmp/jekyll.log; then
   echo "BUILD DIRTY"; exit 1
 fi
