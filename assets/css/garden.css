@@ -1036,7 +1036,8 @@ p.meta-title { margin: 0; }
     font-weight: 500;
     cursor: pointer;
 }
-.notes-bar__button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 35, 28, 0.12); }
+/* Pressed view (#86): accent fill like the Rolodex spindle buttons; surface-on-well was too faint in dark */
+.notes-bar__button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .notes-page a.notes-bar__link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); }
 .notes-bar__search { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 16.25rem; max-width: 22.5rem; }
 .notes-bar__search label { font-size: 0.875rem; color: var(--muted); white-space: nowrap; }
@@ -1052,14 +1053,14 @@ p.meta-title { margin: 0; }
     font: inherit;
     font-size: 0.9375rem;
 }
-.notes-bar__input::placeholder { color: var(--muted); opacity: 1; }
+.notes-bar__input::placeholder { color: var(--muted); opacity: 1; font-size: 0.875rem; } /* not larger than its label (#86) */
 .notes-empty { margin: 1rem 0 0 !important; color: var(--muted); }
 .notes-empty:empty { display: none; }
 
 .notes-view { margin-top: 2.25rem; }
 .notes-shelf { display: grid; gap: 0.625rem; }
 .notes-shelf + .notes-shelf { margin-top: 2.25rem; }
-.notes-shelf__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--ink); }
+.notes-shelf__head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--ink); } /* blurb under its heading (#86) */
 .notes-page .notes-shelf__title { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: var(--ink); }
 .notes-shelf__blurb { margin: 0 !important; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
 .notes-table-wrap { overflow-x: auto; }
@@ -1077,6 +1078,9 @@ p.meta-title { margin: 0; }
 .notes-page a.notes-table__title:hover { color: var(--accent); text-decoration: underline; }
 .notes-table__excerpt { margin: 0.125rem 0 0 !important; font-size: 0.875rem; color: var(--muted); }
 .notes-muted { color: var(--muted); font-size: 0.85rem; }
+.notes-table abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+/* The sticky bar was 138px tall at 375px; let it scroll away on phones (#86) */
+@media screen and (max-width: 40rem) { .notes-bar { position: static; } }
 /* A shelf whose notes are all in Start here (#83): heading plus one pointer line, no table */
 .notes-shelf__pointer { margin: 0.75rem 0 0 !important; padding: 0 0.5rem; font-size: 0.9375rem; color: var(--muted); }
 
@@ -1102,7 +1106,7 @@ p.meta-title { margin: 0; }
 .notes-page a.notes-card:hover .notes-card__title { text-decoration: underline; text-underline-offset: 3px; }
 .notes-card__gist { font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
 .notes-card__meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
-.notes-plot__empty { margin: 0 !important; padding: 1.5rem 1rem; border: 1px dashed var(--muted); border-radius: var(--radius); font-size: 0.875rem; line-height: 1.5; text-align: center; color: var(--muted); }
+.notes-plot__empty { margin: 0 !important; padding: 0.5rem 0.25rem 0.25rem; /* no box inside the well (#86) */ font-size: 0.875rem; line-height: 1.5; text-align: center; color: var(--muted); }
 
 /* Shelf rows as cards on phones (#82): title + excerpt, then stage chip and tended date on one
    line. Desktop keeps the table. Roles in notes-by-type.html keep table semantics. */
