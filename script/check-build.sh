@@ -8,4 +8,5 @@ if grep -iE 'error|warn' /tmp/jekyll.log; then
 fi
 # Output assertions are appended here by later tickets.
 grep -q 'dormant_after_days' _config.yml || { echo "FAIL: dormant window missing"; exit 1; }
+grep -rq 'stage-chip--dormant' _site/note/ || { echo "FAIL: no dormant chip on any note page"; exit 1; }
 echo "BUILD CLEAN"

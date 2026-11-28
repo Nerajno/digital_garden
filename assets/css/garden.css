@@ -584,12 +584,18 @@ pre.highlight {
 }
 .growth__step--done .growth__dot,
 .growth__step--current .growth__dot { border-color: transparent; }
-.growth__step--seedling .growth__dot { background: #7A9A3A; }
+.growth__step--sprout .growth__dot { background: #7A9A3A; }
 .growth__step--budding .growth__dot { background: #C27A2C; }
-.growth__step--evergreen .growth__dot { background: var(--accent); }
+.growth__step--bloom .growth__dot { background: var(--accent); }
+.growth__step--fruit .growth__dot { background: var(--chip-fruit-bg); }
 .growth__step--future .growth__dot { background: transparent; border-color: var(--muted); }
 .growth__step--current { color: var(--ink); font-weight: 600; }
 .growth__step--current .growth__dot { box-shadow: 0 0 0 3px var(--line); }
+/* Dormant and Composted are states, not steps (#74): one line under the ladder */
+.growth__state { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+.growth__state .stage-chip { margin-right: 0.35rem; }
+/* Dormant note: which stage it is resting at (#74) */
+.note-resting { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.875rem; }
 
 .toc { list-style: none; margin: 0; padding: 0; }
 .toc__item a {
