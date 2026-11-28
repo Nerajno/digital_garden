@@ -34,8 +34,12 @@ bundle exec jekyll build          # output in _site/
 **Build check (run before every commit):**
 
 ```bash
-bundle exec jekyll build > /tmp/jekyll.log 2>&1 && ! grep -iE 'error|warn' /tmp/jekyll.log && echo "BUILD CLEAN"
+./script/check-build.sh           # prints BUILD CLEAN, or what failed
 ```
+
+It builds, fails on any `error` or `warn` in the log (so `_plugins/stage_check.rb` warnings fail
+it), then asserts rendered output (every stage in the homepage legend, the /notes tracks, stage
+icons…). A ticket that adds a page-level guarantee appends its assertion there.
 
 ## Design language (learning garden)
 
@@ -76,21 +80,49 @@ follows the OS. Components use the tokens and never check the theme themselves.
 - Body: **IBM Plex Sans**
 - Meta, dates, code: **IBM Plex Mono**
 
-Every text/background pair must pass **4.5:1** contrast.
+Every text/background pair must pass **4.5:1** contrast. Filled stage chips are all at least
+**6.5:1** (the floor is light Budding); the Dormant chip has no fill, so its muted text sits on the
+page at 6.25:1 light and 8.5:1 dark.
 
 ## Growth stages
 
-The only allowed values, in order: **seedling → budding → evergreen**.
+Six stages on two tracks (epic #66). A note's track comes from its `type:` via `track:` in
+`_data/note_types.yml`: concept, index and meta notes are **flower**, projects and work notes are
+**food**. Both tracks start the same way and end in a different payoff:
 
-| Stage | Meaning | Chip (bg / text) |
-|---|---|---|
-| `seedling` | Rough idea or first notes. Probably wrong in places. | `#E3EFC4` / `#3B5212` |
-| `budding` | It clicked. Written in my own words, with an example I've used. | `#F7DFBC` / `#7A3D08` |
-| `evergreen` | Applied in real work. I'd teach it from this note. | `#24573F` / `#FFFFFF` |
+- Flower track: **sprout → budding → bloom**
+- Food track: **sprout → budding → fruit**
+- Outside the growth path: **dormant** and **composted** are states, not steps
 
-Dark chips (bg / text): seedling `#263318` / `#D4E8A6`, budding `#3A2810` / `#F5C98F`, evergreen `#7FC4A0` / `#111813`.
+| Stage | Track | Meaning | Chip light (bg / text) | Chip dark (bg / text) |
+|---|---|---|---|---|
+| `sprout` | both | First notes. Probably wrong in places. | `#E3EFC4` / `#3B5212` | `#263318` / `#D4E8A6` |
+| `budding` | both | It clicked. Written in my own words, with an example I've used. | `#F7DFBC` / `#7A3D08` | `#3A2810` / `#F5C98F` |
+| `bloom` | flower | Applied in real work. I'd teach it from this note. | `#24573F` / `#FFFFFF` | `#7FC4A0` / `#111813` |
+| `fruit` | food | Built, shipped, and used by someone who isn't me. | `#7E3A11` / `#FFFFFF` | `#E6B183` / `#111813` |
+| `dormant` | outside | Untended for six months. Resting, not abandoned. | no fill, muted text, dashed `line` border | same, dark tokens |
+| `composted` | outside | Retired deliberately, with a note on why and what it taught me. | `#E8E2D6` / `#43351F` | `#2E2A22` / `#D8CDBA` |
 
-Layouts read the stage from front matter; never hardcode per-note values.
+Chip colors are tokens (`--chip-<id>-bg` / `--chip-<id>-ink`) at the top of `assets/css/garden.css`;
+use the tokens, not the hexes. Copy (labels, `plot`, `empty`) lives in `_data/stages.yml`.
+
+- **Written stages** (`written: true`): sprout, budding, bloom, fruit, composted. Set them in front
+  matter. A flower note never says `fruit` and a food note never says `bloom`.
+- **Dormant is computed, never written** (`written: false`). `_includes/stage-of.html` shows a note
+  as Dormant when its `tended` is older than `site.garden.dormant_after_days` (183, in
+  `_config.yml`). The written stage stays in front matter and shows as "resting at Budding". The
+  check runs at build time, hence the weekly rebuild.
+- A note with no `stage` shows as "Unstaged" on /notes; a note with no `tended` never goes
+  Dormant. A `type` missing from `note_types.yml` counts as flower.
+- **Composted** always wins over Dormant and needs a non-empty `composted_reason`, shown in the
+  note's composted banner.
+- `_plugins/stage_check.rb` enforces all of the above (plus `origin` and `log`) as build warnings,
+  so the build check fails on a broken note.
+- Migration (#71): `seedling` was renamed `sprout`. The old `evergreen` became `bloom` or `fruit` by
+  track; no note was evergreen at the time, so none moved. Neither old name is valid any more.
+
+Layouts read the stage through `stage-of.html` (never `page.stage` directly, or Dormant is missed);
+never hardcode per-note values.
 Every chip shows its stage icon via `{% include stage-icon.html id=... %}` (inline SVG, `currentColor`,
 decorative); a new stage needs a `when` branch there.
 
@@ -109,8 +141,12 @@ from `_config.yml` defaults, so don't set those per note.
 title: "Concept: Vue 3 Composables"   # quote titles containing a colon
 feed: show                            # show | hide — lowercase only
 date: 2026-03-26                      # planted date, YYYY-MM-DD
-stage: budding                        # optional: seedling | budding | evergreen (#16)
-tended: 2026-03-28                    # optional: last meaningful edit, YYYY-MM-DD (#16)
+stage: budding                        # optional: sprout | budding | bloom | fruit | composted (see Growth stages)
+tended: 2026-03-28                    # optional: last meaningful edit, YYYY-MM-DD; drives Dormant
+origin: transplant                    # optional: seed | transplant | graft (_data/origins.yml); absent means seed
+composted_reason: "Why it was retired" # required when stage: composted, not allowed otherwise
+log:                                  # optional tending log, oldest first, one date per entry
+  - 2026-03-28: Added the watcher example
 format: list                          # optional: list-style note layout
 type: concept                         # concept | index | meta | projects | work-notes (shelf on /notes; _data/note_types.yml)
 start_here: 1                         # optional: 1–3, order in the /notes "Start here" row
@@ -120,6 +156,9 @@ summary: "One line used on /notes"    # shown in the shelf tables and stage card
 ---
 ```
 
+- `origin` is how the note got here, a fact rather than a stage: it shows as words in the
+  Growth card ("Transplanted 11 Feb 2025"), never as a chip. A `graft` starts at budding, so its
+  ladder skips sprout. Don't backfill it on old notes.
 - Link between notes with Obsidian `[[wikilinks]]`, not file paths — they survive
   permalink changes and feed backlinks.
 - Filenames: no leading/trailing spaces. Renaming a published note needs a `_redirects`
@@ -145,8 +184,12 @@ data in `_data/rolodex.yml`) is a separate component that owns the `.rolodex` cl
 
 `/notes` (`pages/notes.md`, `notes_index: true`) is built from note front matter only: shelves
 by `type` (`_includes/notes-by-type.html`, labels/order in `_data/note_types.yml`) and plots by
-`stage` (`_includes/notes-by-stage.html`, meanings in `_data/stages.yml`, shared with the homepage
-legend; `plot` and `empty` are the /notes-only lines). `assets/js/notes-view.js` toggles
+computed stage (`_includes/notes-by-stage.html`), grouped into the Flower, Food and Outside tracks
+(group labels in `_data/tracks.yml`). Each stage in `_data/stages.yml` carries `track` (both,
+flower, food or outside) and `written` (false only for dormant); its meanings are shared with the
+homepage legend, and `plot` and `empty` are the /notes-only lines. Stages on both tracks get
+track-specific anchors (`#plot-flower-sprout`), the rest `#plot-<stage>`; the note-page chip
+links to the right one. `assets/js/notes-view.js` toggles
 `?view=type|stage` and searches. A shown note without a known `type` lands in "Other" and
 `_plugins/notes_type_check.rb` logs a build warning. Notes with `start_here` show only in the
 "Start here" row and the stage view, not on the shelves, and empty shelves are hidden. The page
@@ -161,7 +204,7 @@ create the note in `_notes/Public/` and run *Insert template*. `{{title}}` and
 `{{date:YYYY-MM-DD}}` are filled in on insert (the templates folder is never Liquid-parsed). A
 `meta` note is rare: copy any template and change `type`.
 
-Every template starts at `feed: hide` and `stage: seedling`, so a rough note can be committed
+Every template starts at `feed: hide` and `stage: sprout`, so a rough note can be committed
 without showing up. Before flipping it to `feed: show`:
 
 - [ ] `summary` is one honest line (it's what /notes shows)
@@ -178,7 +221,7 @@ without showing up. Before flipping it to `feed: show`:
 ```yaml
 - term: Term
   topics: [Vue 3]
-  stage: seedling
+  stage: sprout                       # terms are concepts: sprout | budding | bloom
   added: YYYY-MM-DD
   my_version: >-
     How it clicked, in my own words.
@@ -200,14 +243,17 @@ _notes/000 Inbox, 200 Private   excluded from the build — never publish
 _notes/300 Templates   note templates (Concept, Project, Work Notes, Index), excluded from the build
 _posts/           long-form posts (/post/:title)
 _data/            now.yml (homepage), rolodex.yml (Highlights), terms.yml (Rolodex page),
-                  stages.yml (stage meanings), note_types.yml (/notes shelves)
-_plugins/         notes_type_check.rb (build warning for notes without a type)
+                  stages.yml (stages, tracks, copy), note_types.yml (/notes shelves, track per type),
+                  tracks.yml (track group labels), origins.yml (seed / transplant / graft)
+_plugins/         notes_type_check.rb (build warning for notes without a type),
+                  stage_check.rb (stage, track, composted_reason, origin and log rules)
 _includes/        Nav, Footer, Homepage, Feed, Backlinks, Content, Related, rolodex, rolodex-spindle, term-card,
-                  notes-by-type, notes-by-stage
+                  notes-by-type, notes-by-stage, stage-of (computed stage), stage-icon
 _layouts/         Post.html (all page types), Stylesheet.html
 assets/css/       style.css, main.css, Util.css, fruity.css, rolodex.css, garden.css, vendor/
-assets/js/        Search, modeswitcher, Hamburger, rolodex, terms
+assets/js/        Search, modeswitcher, Hamburger, rolodex, spindle (Rolodex page), notes-view (/notes)
 pages/            index, notes feed, posts feed, lists, 404
+script/           check-build.sh (the build check)
 docs/             design references — excluded from the build
 ```
 
@@ -232,4 +278,5 @@ parentheses or a period, whichever fits the sentence. Code comments are exempt.
 - One ticket per branch (`feature/`, `fix/`, `docs/`, `chore/`…), from up-to-date `main`.
 - Stay inside the ticket's **Scope guard**; note anything else as a follow-up.
 - Run the build check before committing; PRs show a Netlify deploy preview.
-- Tickets are GitHub issues #10–#23 ("Ticket N" in the title).
+- Tickets are GitHub issues grouped under epics (label `epic`): start from the open epic, e.g.
+  #66 two-track rebrand or #79 /notes critique, and work its sub-issues.
