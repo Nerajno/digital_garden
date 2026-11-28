@@ -3,7 +3,7 @@ title: Garden Design Decisions
 feed: show
 date: 2026-10-07
 stage: budding
-tended: 2026-10-08
+tended: 2026-11-27
 type: meta
 start_here: 3
 summary: "How the garden shows how far along each idea is."
@@ -23,7 +23,7 @@ Going from junior to senior isn't one big leap. It's a long trail of small thing
 
 - **It makes growth visible.** Every note says when it was planted and when I last tended it. Anyone can watch an idea go from "probably wrong in places" to "I'd teach this," and so can I.
 - **It compounds.** Notes link to each other, and backlinks show what depends on what. A concept I understood last year becomes the base for something I'm learning now.
-- **It runs the flywheel.** Learn, build, (sell?), teach . The growth stages map straight onto it: a seedling is something I'm learning, budding means I've built with it, evergreen means I can teach it (and in time, sell it).
+- **It runs the flywheel.** Learn, build, (sell?), teach . The growth stages map straight onto it: a sprout is something I'm learning, budding means I've built with it, a concept in bloom is one I can teach, and a project bears fruit when someone other than me uses it (and in time, maybe buys it).
 
 It's also evidence over claims. A résumé line says "Vue 3 and TypeScript." The garden shows the dated notes, the examples I used, and where my understanding changed.
 
@@ -83,23 +83,81 @@ There is a corelation between what information is presented and how it's styled,
 
 ## Growth stages / Idea Maturity
 
-| Stage | Meaning | Flywheel step | Chip contrast (light / dark) |
-|---|---|---|---|
-| Seedling | Rough idea or first notes. Probably wrong in places. | Learn | 7.25 / 10.13 |
-| Budding | It clicked. Written in my own words, with an example I've used. | Build | 6.50 / 9.14 |
-| Evergreen | Applied in real work. I'd teach it from this note. | Teach | 8.37 / 8.85 |
+Six stages, on two tracks that share a start and split at the payoff.
 
-The garden always said "it's not polished, that's the point." Stages seen make that honest instead of an excuse. A seedling is allowed to be wrong, and now it says so up front. The aim after all is progress rather than perfection, with a label on it. Chips over icons because a word can't be misread: "Budding" means budding, while a little sprout icon means whatever you guess it means. Each chip also differs in lightness, not just colour, so the stage still reads if you can't tell the greens from the oranges.
+| Stage | Track | Meaning | Flywheel step | Chip contrast (light / dark) |
+|---|---|---|---|---|
+| Sprout | both | First notes. Probably wrong in places. | Learn | 7.25 / 10.13 |
+| Budding | both | It clicked. Written in my own words, with an example I've used. | Build | 6.50 / 9.14 |
+| Bloom | flower | Applied in real work. I'd teach it from this note. | Teach | 8.37 / 8.85 |
+| Fruit | food | Built, shipped, and used by someone who isn't me. | Ship | 8.40 / 9.43 |
+| Dormant | outside | Untended for six months. Resting, not abandoned. | | 6.86 / 7.78 |
+| Composted | outside | Retired deliberately, with a note on why and what it taught me. | | 9.21 / 9.09 |
+
+The garden always said "it's not polished, that's the point." Stages make that honest instead of an excuse. A sprout is allowed to be wrong, and it says so up front. The aim is progress rather than perfection, with a label on it.
+
+### Two tracks: why concepts bloom and projects fruit
+
+The first version had one ladder ending at Evergreen, and it kept asking the wrong question of projects. A concept is done when I understand it well enough to teach it. A project is done when it ships and someone else uses it. Those are different payoffs, so they get different words: concepts, indexes and notes about the garden **bloom**; projects and work notes bear **fruit**.
+
+No note says which track it's on. The track comes from the note's `type`, which every note already has for the /notes shelves, so the split cost one key per type in a data file and zero edits to notes. A concept can never show Fruit and a project can never show Bloom: the build fails if one tries.
+
+### Outside the path: Dormant and Composted
+
+Two states sit off the growth path. **Dormant is computed.** Nobody writes it: a note I haven't tended in 183 days shows Dormant on its own, and names the stage it's resting at. **Composted is chosen.** I set it by hand, and it has to come with a reason, or the build fails, because an unexplained retirement is exactly what this stage exists to prevent.
+
+Stepping away is a state, not a failure. Most of my notes will go quiet for months while I work on something else. The garden should say that plainly instead of pretending everything is freshly watered, and it rebuilds weekly so Dormant stays true even when I don't push anything.
+
+### Chip design
+
+- **Words, not icons.** "Budding" means budding; a little sprout icon means whatever you guess it means. The label is the shape cue, so colour is never the only signal.
+- **A lightness ladder.** Each filled chip differs in lightness as well as hue, so stages still read if you can't tell the greens from the oranges. Every pair clears 6.5:1.
+- **Dormant is a dashed outline**, no fill, in the border and muted text colours. It looks like an absence because it is one.
+- **Composted is a quiet solid**, a pale compost tone. Present, finished, not shouting.
+
+### Origin: seed, transplant, graft
+
+Not everything starts as a seed. Origin records how a note got into the garden:
+
+- **Seed:** grown from scratch, an idea or term I started cold. Starts at Sprout. A note with no origin is a seed.
+- **Transplant:** a cutting from a talk, a mentor, a course or a coworker, rewritten in my own words. Starts at Sprout.
+- **Graft:** new knowledge joined onto something I already know well, like Nuxt on top of Vue 3. Starts at Budding, because the rootstock is doing the work, so the Growth card shows Sprout as skipped.
+
+Origin is a fact about where a note came from, not a stage, so it shows as words in the Growth card and never gets a chip. [[Concept - GEO AIO and SEO]] is the first transplant.
+
+## Tending
+
+Tending is what I do to a note, not what a note is, so these are verbs on this page rather than badges on a chip:
+
+- **Watering:** revisiting a note and bumping its `tended` date.
+- **Weeding:** removing wrong information, dead APIs and broken links.
+- **Suckering:** cutting my own rabbit holes, duplicate notes and unfinished tangents.
+- **Pruning:** splitting a sprawling note into smaller ones that each say one thing.
+- **Companion planting:** linking two related notes so they strengthen each other.
+- **Graphing:** reading the link graph to find orphans, clusters and gaps.
+- **Decorating:** the covers, callouts and typography that make it mine.
+- **Giving away:** turning notes into posts, talks and study sheets.
+
+When a note gets tended, a one-line entry can go in its tending log at the bottom of the page: the date and what I did.
+
+## Open questions
+
+- **Is 183 days right?** Six months felt honest when I picked it, but it turned most of my notes Dormant on day one. The window is one number in the config, and I'll change it if the garden starts lying in the other direction.
+- **What happens when a concept becomes a project?** A concept can't bear fruit by design. If an idea grows into something I ship, it probably becomes a new project note that links back to the concept, rather than one note switching tracks. I haven't had to do it yet.
 
 ## Data model 
 
-Everything the design shows comes from (front matter)[https://gohugo.io/content-management/front-matter/] and one data file. No page hardcodes a stage or a date.
+Everything the design shows comes from (front matter)[https://gohugo.io/content-management/front-matter/] and a few small data files (`stages.yml`, `note_types.yml`, `tracks.yml`, `origins.yml`). No page hardcodes a stage or a date.
 
 | Field | Where | Type | Used for |
 |---|---|---|---|
 | `title` | each note | text | heading, feed, page title |
 | `date` | each note | `YYYY-MM-DD` | "planted" date |
-| `stage` | each note | `seedling` · `budding` · `evergreen` | stage chip, filters, legend |
+| `stage` | each note | `sprout` · `budding` · `bloom` · `fruit` · `composted` | stage chip, filters, legend (`dormant` is computed, never written) |
+| `type` | each note | `concept` · `index` · `meta` · `projects` · `work-notes` | /notes shelves, and the track (flower or food) via `_data/note_types.yml` |
+| `composted_reason` | composted notes | one line | the Composted banner (required) |
+| `origin` | each note, optional | `seed` · `transplant` · `graft` | the first step of the Growth card (absent = seed) |
+| `log` | each note, optional | list of `YYYY-MM-DD: what I did` | the tending log at the end of the note |
 | `tended` | each note | `YYYY-MM-DD` | "last tended", Recently tended order (falls back to `date`) |
 | `feed` | each note | `show` · `hide` | whether the note appears in lists |
 | `quarter`, `updated`, `items` | `_data/now.yml` | text, date, list | the Now tending card |
