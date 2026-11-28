@@ -2,7 +2,7 @@
 title: Temare - Learning Showcase
 feed: show
 date: 2025-07-22
-stage: seedling
+stage: sprout
 tended: 2025-09-06
 type: projects
 summary: "Completed-ish learning journeys."

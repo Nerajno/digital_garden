@@ -2,7 +2,7 @@
 title: Projects Building
 feed: show
 date: 2025-07-14
-stage: seedling
+stage: sprout
 tended: 2025-08-22
 type: projects
 summary: "Building progress and what is still growing."
