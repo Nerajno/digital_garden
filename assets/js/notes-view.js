@@ -41,7 +41,10 @@
     all('[data-item]').forEach(function (it) { it.hidden = !!q && it.dataset.search.indexOf(q) === -1; });
     all('[data-group]').forEach(function (g) { g.hidden = !!q && !g.querySelector('[data-item]:not([hidden])'); });
     // Start here cards sit outside both views, so count them too (#80).
-    var shown = all('[data-view="' + current + '"] [data-item]:not([hidden]), .start-here [data-item]:not([hidden])').length;
+    // Count distinct notes: in the stage view a Start here note also sits in its plot.
+    var seen = {};
+    all('[data-view="' + current + '"] [data-item]:not([hidden]) a[href], .start-here [data-item]:not([hidden]) a[href]').forEach(function (a) { seen[a.getAttribute('href')] = true; });
+    var shown = Object.keys(seen).length;
     // Live region (#86): say how many match, and give a next step when nothing does.
     var typed = input.value.trim();
     if (!q) empty.textContent = '';

@@ -1,45 +1,88 @@
 {%- comment -%}
-  /notes "By stage" view: one plot per stage in _data/stages.yml (plot line, count, cards, empty
-  line), then "Unstaged" if any note has no stage. Every shown note appears here, Start here
-  notes included. Expects `notes` (feed: show) from pages/notes.md.
+  /notes "By stage" view, grouped into tracks (#76). Each note is placed once, by its *computed*
+  stage (stage-of.html, so a stale note sits in Dormant) and its track (from its type in
+  _data/note_types.yml; unknown types count as flower):
+    Flower track: sprout, budding, bloom plots for concept / index / meta notes
+    Food track:   sprout, budding, fruit plots for projects / work notes
+    Outside:      dormant, composted plots for any note
+  then "Unstaged" for notes with no known stage. Group labels come from _data/tracks.yml, plot copy
+  from _data/stages.yml. Shared stages get track-specific anchors (#plot-flower-sprout); the others
+  keep #plot-<stage>. Start here notes are included. Expects `notes` (feed: show) from pages/notes.md.
+  notes-view.js contract: [data-group] wraps, [data-item][data-search] cards.
 {%- endcomment -%}
 {%- assign stage_ids = site.data.stages | map: "id" -%}
+{%- assign sorted = notes | sort: "tended" | reverse -%}
+{%- comment -%} Parallel arrays, computed once: shown stage and track per note in `sorted` {%- endcomment -%}
+{%- assign shown_ids = "" | split: "" -%}
+{%- assign note_tracks = "" | split: "" -%}
 {%- assign unstaged = "" | split: "" -%}
-{%- for n in notes -%}{%- unless stage_ids contains n.stage -%}{%- assign unstaged = unstaged | push: n -%}{%- endunless -%}{%- endfor -%}
+{%- for n in sorted -%}
+  {%- capture sid -%}{%- include stage-of.html note=n -%}{%- endcapture -%}
+  {%- assign shown_ids = shown_ids | push: sid -%}
+  {%- assign nt = site.data.note_types | where: "id", n.type | first -%}
+  {%- assign ntrack = nt.track | default: "flower" -%}
+  {%- assign note_tracks = note_tracks | push: ntrack -%}
+  {%- unless stage_ids contains sid -%}{%- assign unstaged = unstaged | push: n -%}{%- endunless -%}
+{%- endfor -%}
+{%- assign groups = "flower,food,outside" | split: "," -%}
 <section class="notes-view" id="by-stage" data-view="stage" aria-labelledby="by-stage-title">
   <h2 class="is-sr-only" id="by-stage-title">Notes by stage</h2>
   <div class="notes-plots">
-    {%- for stage in site.data.stages %}
-    {%- assign plot_notes = notes | where: "stage", stage.id | sort: "tended" | reverse %}
-    <section class="notes-plot" aria-labelledby="plot-{{ stage.id }}" data-group>
-      <div class="notes-plot__head">
-        <h3 class="notes-plot__title" id="plot-{{ stage.id }}"><span class="stage-chip stage-chip--{{ stage.id }}">{{ stage.label }}</span></h3>
-        <span class="notes-count">{{ plot_notes.size }} {% if plot_notes.size == 1 %}note{% else %}notes{% endif %}</span>
+    {%- for g in groups %}
+    {%- assign track = site.data.tracks | where: "id", g | first -%}
+    <section class="notes-track notes-track--{{ g }}" data-track="{{ g }}" aria-labelledby="track-{{ g }}" data-group>
+      <div class="notes-track__head">
+        <h3 class="notes-track__title" id="track-{{ g }}">{{ track.label }}</h3>
+        {%- if track.blurb %}<p class="notes-track__blurb">{{ track.blurb }}</p>{% endif %}
       </div>
-      <p class="notes-plot__meaning">{{ stage.plot | default: stage.meaning }}</p>
-      {%- if plot_notes.size > 0 %}
-      <ul class="notes-plot__list">
-        {%- for n in plot_notes %}
-        {%- assign tended = n.tended | default: n.date -%}
-        {%- assign type = site.data.note_types | where: "id", n.type | first -%}
-        {%- assign gist = n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 24 %}
-        {%- capture search_text -%}{{ n.title }} {{ gist }} {{ stage.label }} {{ type.label }}{%- endcapture %}
-        <li data-item data-search="{{ search_text | downcase | escape }}">
-          <a class="notes-card" href="{{ n.url | relative_url }}">
-            <span class="notes-card__title">{{ n.title }}</span>
-            <span class="notes-card__gist">{{ gist }}</span>
-            <span class="notes-card__meta">{{ type.item | default: "Other" }} · tended <time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></span>
-          </a>
-        </li>
-        {%- endfor %}
-      </ul>
-      {%- else %}
-      <p class="notes-plot__empty">{{ stage.empty | default: "Nothing here yet." }}</p>
-      {%- endif %}
+      <div class="notes-track__plots">
+      {%- for stage in site.data.stages %}
+      {%- if g == "outside" -%}
+        {%- unless stage.track == "outside" -%}{%- continue -%}{%- endunless -%}
+      {%- else -%}
+        {%- unless stage.track == "both" or stage.track == g -%}{%- continue -%}{%- endunless -%}
+      {%- endif -%}
+      {%- if stage.track == "both" -%}{%- assign plot_id = "plot-" | append: g | append: "-" | append: stage.id -%}{%- else -%}{%- assign plot_id = "plot-" | append: stage.id -%}{%- endif -%}
+      {%- assign plot_notes = "" | split: "" -%}
+      {%- for n in sorted -%}
+        {%- assign i = forloop.index0 -%}
+        {%- if shown_ids[i] == stage.id -%}
+          {%- if g == "outside" or note_tracks[i] == g -%}{%- assign plot_notes = plot_notes | push: n -%}{%- endif -%}
+        {%- endif -%}
+      {%- endfor %}
+      <section class="notes-plot" aria-labelledby="{{ plot_id }}" data-group>
+        <div class="notes-plot__head">
+          <h4 class="notes-plot__title" id="{{ plot_id }}"><span class="stage-chip stage-chip--{{ stage.id }}">{{ stage.label }}</span></h4>
+          <span class="notes-count">{{ plot_notes.size }} {% if plot_notes.size == 1 %}note{% else %}notes{% endif %}</span>
+        </div>
+        <p class="notes-plot__meaning">{{ stage.plot | default: stage.meaning }}</p>
+        {%- if plot_notes.size > 0 %}
+        <ul class="notes-plot__list">
+          {%- for n in plot_notes %}
+          {%- assign tended = n.tended | default: n.date -%}
+          {%- assign type = site.data.note_types | where: "id", n.type | first -%}
+          {%- assign written = site.data.stages | where: "id", n.stage | first -%}
+          {%- assign gist = n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 24 %}
+          {%- capture search_text -%}{{ n.title }} {{ gist }} {{ stage.label }} {{ written.label }} {{ type.label }}{%- endcapture %}
+          <li data-item data-search="{{ search_text | downcase | escape }}">
+            <a class="notes-card" href="{{ n.url | relative_url }}">
+              <span class="notes-card__title">{{ n.title }}</span>
+              <span class="notes-card__gist">{{ gist }}</span>
+              <span class="notes-card__meta">{{ type.item | default: "Other" }}{% if stage.id == "dormant" and written %} · resting at {{ written.label }}{% endif %} · tended <time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+        {%- else %}
+        <p class="notes-plot__empty">{{ stage.empty | default: "Nothing here yet." }}</p>
+        {%- endif %}
+      </section>
+      {%- endfor %}
+      </div>
     </section>
     {%- endfor %}
     {%- if unstaged.size > 0 %}
-    <section class="notes-plot" aria-labelledby="plot-unstaged" data-group>
+    <section class="notes-plot notes-plot--unstaged" aria-labelledby="plot-unstaged" data-group>
       <div class="notes-plot__head">
         <h3 class="notes-plot__title" id="plot-unstaged">Unstaged</h3>
         <span class="notes-count">{{ unstaged.size }} {% if unstaged.size == 1 %}note{% else %}notes{% endif %}</span>
