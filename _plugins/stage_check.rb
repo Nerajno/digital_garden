@@ -11,6 +11,7 @@
 #   5. composted_reason on a note that isn't composted
 #   6. dormant is computed from `tended`, never written
 #   7. Rolodex terms (_data/terms.yml) are concepts: sprout, budding or bloom
+#   log: optional list of one-key maps, YYYY-MM-DD date => non-empty text, oldest first
 Jekyll::Hooks.register :site, :post_read do |site|
   stages  = site.data["stages"] || []
   written = stages.select { |s| s["written"] }.map { |s| s["id"] }
@@ -23,6 +24,26 @@ Jekyll::Hooks.register :site, :post_read do |site|
     stage  = doc.data["stage"]
     reason = doc.data["composted_reason"].to_s.strip
     track  = tracks[doc.data["type"]]
+
+    if doc.data.key?("log")
+      log = doc.data["log"]
+      if !log.is_a?(Array)
+        warn.(doc, "has a log that is not a list. Use `log:` with entries like `- 2026-11-27: what I did`")
+      else
+        prev = nil
+        log.each_with_index do |entry, i|
+          date, text = entry.is_a?(Hash) && entry.size == 1 ? entry.first : [nil, nil]
+          if !date.is_a?(Date)
+            warn.(doc, "log entry #{i + 1} needs one YYYY-MM-DD date key, e.g. `- 2026-11-27: what I did`")
+          elsif !text.is_a?(String) || text.strip.empty?
+            warn.(doc, "log entry #{i + 1} (#{date}) has no text. Say what you did")
+          else
+            warn.(doc, "log entry #{i + 1} (#{date}) is before entry #{i} (#{prev}). Keep the log oldest first") if prev && date < prev
+            prev = date
+          end
+        end
+      end
+    end
 
     if stage == "dormant"
       warn.(doc, "has stage 'dormant', which is computed from `tended` and never written. Use one of: #{allowed}")

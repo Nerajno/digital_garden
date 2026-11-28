@@ -15,4 +15,8 @@ for s in sprout budding bloom fruit dormant composted; do
   grep -q "stage-chip--$s" _site/index.html || { echo "FAIL: $s missing from homepage legend"; exit 1; }
 done
 ! grep -nE 'seedling|evergreen' _data/now.yml || { echo "FAIL: old stage names in now.yml"; exit 1; }
+# Tending log (#89): once any published note has a log, it must render.
+if grep -lq '^log:' _notes/Public/*.md 2>/dev/null; then
+  grep -rq 'class="tending-log"' _site/note/ || { echo "FAIL: a note has a log but no tending log rendered"; exit 1; }
+fi
 echo "BUILD CLEAN"

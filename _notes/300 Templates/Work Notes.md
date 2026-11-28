@@ -3,6 +3,7 @@ title: "{{title}}"
 feed: hide
 date: {{date:YYYY-MM-DD}}
 tended: {{date:YYYY-MM-DD}}
+# log:                 # optional, oldest first: - YYYY-MM-DD: what I did
 stage: sprout
 type: work-notes
 summary: "[One line for /notes: the quarter's main focus]"
