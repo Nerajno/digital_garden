@@ -5,6 +5,7 @@ date: 2026-03-28
 stage: budding
 tended: 2026-10-09
 type: index
+liquid: true # runs the spindle include and script tag; see _plugins/content_check.rb
 start_here: 2
 summary: "Terms I understand, in my own words."
 start_here_label: the words
