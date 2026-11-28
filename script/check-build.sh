@@ -10,4 +10,5 @@ fi
 grep -q 'dormant_after_days' _config.yml || { echo "FAIL: dormant window missing"; exit 1; }
 grep -rq 'stage-chip--dormant' _site/note/ || { echo "FAIL: no dormant chip on any note page"; exit 1; }
 grep -rq 'note-banner--composted' _site/ || { echo "FAIL: no composted banner rendered"; exit 1; }
+! grep -nE 'stage: (seedling|evergreen)' _data/terms.yml || { echo "FAIL: old stage names in terms.yml"; exit 1; }
 echo "BUILD CLEAN"
