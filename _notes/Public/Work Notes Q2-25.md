@@ -35,7 +35,7 @@ Yeah no, I think I took on too much this quarter and I was tired. I completed it
 |-------------------|----------------|----------------|-----|
 |[Watcher](https://vuejs.org/guide/essentials/watchers.html#watchers)| Spaceholder | Spaceholder |Spaceholder |
 | [Astr's Dark Mode](https://docs.astro.build/en/tutorial/6-islands/2/)| Spaceholder | Spaceholder | Completed via portfolio |
-|[onCleanUp]()| Spaceholder | Spaceholder |Spaceholder |
+|onCleanUp| Spaceholder | Spaceholder |Spaceholder |
 
 ---
 

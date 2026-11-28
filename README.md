@@ -80,4 +80,4 @@ Notes in `_notes/000 Inbox`, `_notes/200 Private`, and `_notes/300 Templates` ar
 
 Contents under [CC-BY-NC](https://creativecommons.org/licenses/by-nc/4.0/). Feel free to read and reference, please don't republish commercially.
 
-Theme: [MIT License](http://opensource.org/licenses/MIT) © Jekyll Garden contributors.
+Theme: [MIT License](https://opensource.org/licenses/MIT) © Jekyll Garden contributors.

@@ -8,6 +8,11 @@ fi
 if grep -iE 'error|warn' /tmp/jekyll.log; then
   echo "BUILD DIRTY"; exit 1
 fi
+# Internal links, #anchors, images and alt text (#47). External links are
+# skipped (flaky in CI); javascript: is the private-link placeholder.
+bundle exec htmlproofer _site --disable-external --assume-extension .html \
+  --ignore-urls '/^javascript:/' > /tmp/htmlproofer.log 2>&1 \
+  || { grep -v 'already initialized\|previous definition' /tmp/htmlproofer.log | tail -n 30; echo "FAIL: html-proofer"; exit 1; }
 # Output assertions are appended here by later tickets.
 grep -q 'dormant_after_days' _config.yml || { echo "FAIL: dormant window missing"; exit 1; }
 grep -rq 'stage-chip--dormant' _site/note/ || { echo "FAIL: no dormant chip on any note page"; exit 1; }
