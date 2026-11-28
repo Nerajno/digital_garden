@@ -19,4 +19,5 @@ done
 if grep -lq '^log:' _notes/Public/*.md 2>/dev/null; then
   grep -rq 'class="tending-log"' _site/note/ || { echo "FAIL: a note has a log but no tending log rendered"; exit 1; }
 fi
+grep -rq 'growth__origin' _site/note/ || { echo "FAIL: no origin line rendered on any note page"; exit 1; }
 echo "BUILD CLEAN"

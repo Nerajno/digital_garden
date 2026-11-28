@@ -11,6 +11,7 @@
 #   5. composted_reason on a note that isn't composted
 #   6. dormant is computed from `tended`, never written
 #   7. Rolodex terms (_data/terms.yml) are concepts: sprout, budding or bloom
+#   8. origin is an id in _data/origins.yml, or absent (absent = seed)
 #   log: optional list of one-key maps, YYYY-MM-DD date => non-empty text, oldest first
 Jekyll::Hooks.register :site, :post_read do |site|
   stages  = site.data["stages"] || []
@@ -24,6 +25,11 @@ Jekyll::Hooks.register :site, :post_read do |site|
     stage  = doc.data["stage"]
     reason = doc.data["composted_reason"].to_s.strip
     track  = tracks[doc.data["type"]]
+
+    origins = (site.data["origins"] || []).map { |o| o["id"] }
+    if doc.data.key?("origin") && !origins.include?(doc.data["origin"])
+      warn.(doc, "has unknown origin '#{doc.data["origin"]}'. Allowed: #{origins.join(", ")} (or no origin, which means seed)")
+    end
 
     if doc.data.key?("log")
       log = doc.data["log"]

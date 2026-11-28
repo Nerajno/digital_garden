@@ -1,0 +1,20 @@
+# How a note got into the garden (#88). A fact, not a stage: shown as words in the
+# note's Growth card, never as a chip. Absent on a note means seed. Do not backfill
+# existing notes.
+#   verb:      the first Growth step's wording ("Sprout · Transplanted 11 Feb 2025")
+#   starts_at: the stage a note with this origin begins at; a graft skips sprout
+- id: seed
+  label: Seed
+  verb: Planted from seed
+  meaning: Grown from scratch. An idea or term I started cold.
+  starts_at: sprout
+- id: transplant
+  label: Transplant
+  verb: Transplanted
+  meaning: A cutting from a talk, a mentor, a course or a coworker, rewritten in my own words.
+  starts_at: sprout
+- id: graft
+  label: Graft
+  verb: Grafted
+  meaning: New knowledge joined onto something I already know well, like Nuxt on top of Vue 3.
+  starts_at: budding
