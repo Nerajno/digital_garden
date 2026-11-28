@@ -10,4 +10,8 @@ fi
 grep -q 'dormant_after_days' _config.yml || { echo "FAIL: dormant window missing"; exit 1; }
 grep -rq 'stage-chip--dormant' _site/note/ || { echo "FAIL: no dormant chip on any note page"; exit 1; }
 grep -rq 'note-banner--composted' _site/ || { echo "FAIL: no composted banner rendered"; exit 1; }
+# Tending log (#89): once any published note has a log, it must render.
+if grep -lq '^log:' _notes/Public/*.md 2>/dev/null; then
+  grep -rq 'class="tending-log"' _site/note/ || { echo "FAIL: a note has a log but no tending log rendered"; exit 1; }
+fi
 echo "BUILD CLEAN"
