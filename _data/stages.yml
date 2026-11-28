@@ -1,24 +1,60 @@
 # Growth stages, in order. Shared by the homepage legend (_includes/Homepage.html)
 # and the notes index (/notes). Values must match note front matter `stage:`.
-#   key:     short label for the stage key ("Seedling = learning")
+#   key:     short label for the stage key ("Sprout = starting out")
 #   meaning: one-line description (homepage legend)
 #   plot:    shorter line under each plot in the /notes "By stage" view
 #   empty:   shown in that plot when no note has this stage yet
-- id: seedling
-  label: Seedling
-  key: learning
-  meaning: Rough idea or first notes. Probably wrong in places.
-  plot: Learning. Rough, probably wrong in places.
-  empty: Nothing seedling right now. New ideas get planted here.
+#   track:   which notes can reach it. both = any note; flower = concept,
+#            index and meta notes (payoff: bloom); food = projects and work
+#            notes (payoff: fruit); outside = off the growth path. A note's
+#            track comes from its `type:` in _data/note_types.yml.
+#   written: true when the stage is set by hand in front matter; false when
+#            it is computed at build time (dormant, from `tended`)
+- id: sprout
+  label: Sprout
+  key: starting out
+  meaning: First notes. Probably wrong in places.
+  plot: Starting out. Probably wrong in places.
+  empty: Nothing sprouting right now. New ideas get planted here.
+  track: both
+  written: true
 - id: budding
   label: Budding
   key: built with it
   meaning: It clicked. Written in my own words, with an example I’ve used.
   plot: Built with it. In my own words, with an example.
   empty: Nothing budding yet. Notes land here once I’ve built with the idea.
-- id: evergreen
-  label: Evergreen
+  track: both
+  written: true
+- id: bloom
+  label: Bloom
   key: could teach it
   meaning: Applied in real work. I’d teach it from this note.
   plot: Applied in real work. I could teach from it.
-  empty: Nothing evergreen yet. The first note I could teach from lands here.
+  empty: Nothing in bloom yet. The first idea I could teach from lands here.
+  track: flower
+  written: true
+- id: fruit
+  label: Fruit
+  key: shipped and used
+  meaning: Built, shipped, and used by someone who isn’t me.
+  plot: Shipped, and used by someone else.
+  empty: No fruit yet. The first project someone else uses lands here.
+  track: food
+  written: true
+- id: dormant
+  label: Dormant
+  key: resting
+  meaning: Untended for six months. Resting, not abandoned.
+  plot: Untended for six months. Resting, not abandoned.
+  empty: Nothing dormant. Every note has been tended in the last six months.
+  track: outside
+  written: false
+- id: composted
+  label: Composted
+  key: retired on purpose
+  meaning: Retired deliberately, with a note on why and what it taught me.
+  plot: Retired on purpose, with what it taught me.
+  empty: Nothing composted yet. Retired notes stay here with their reason.
+  track: outside
+  written: true
