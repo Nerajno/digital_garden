@@ -23,11 +23,14 @@
     --content-width: 1120px;
 }
 
-/* Stage chips (light). Dark values below; all >= 8.8:1. */
+/* Stage chips (light). Dark values below; all >= 6.5:1. Dormant has no
+   pair: it is a dashed outline in --line with --muted text. */
 :root {
-    --chip-seedling-bg: #E3EFC4;   --chip-seedling-ink: #3B5212;
+    --chip-sprout-bg: #E3EFC4;     --chip-sprout-ink: #3B5212;
     --chip-budding-bg: #F7DFBC;    --chip-budding-ink: #7A3D08;
-    --chip-evergreen-bg: #24573F;  --chip-evergreen-ink: #FFFFFF;
+    --chip-bloom-bg: #24573F;      --chip-bloom-ink: #FFFFFF;
+    --chip-fruit-bg: #7E3A11;      --chip-fruit-ink: #FFFFFF;
+    --chip-composted-bg: #E8E2D6;  --chip-composted-ink: #43351F;
 }
 
 /* Dark palette (#38). Applies when the visitor picked dark, or when no
@@ -42,9 +45,11 @@ html[data-theme="dark"] {
     --line: #2C3A31;
     --accent: #7FC4A0;
     --accent-ink: #111813;
-    --chip-seedling-bg: #263318;   --chip-seedling-ink: #D4E8A6;
+    --chip-sprout-bg: #263318;     --chip-sprout-ink: #D4E8A6;
     --chip-budding-bg: #3A2810;    --chip-budding-ink: #F5C98F;
-    --chip-evergreen-bg: #7FC4A0;  --chip-evergreen-ink: #111813;
+    --chip-bloom-bg: #7FC4A0;      --chip-bloom-ink: #111813;
+    --chip-fruit-bg: #E6B183;      --chip-fruit-ink: #111813;
+    --chip-composted-bg: #2E2A22;  --chip-composted-ink: #D8CDBA;
 }
 @media (prefers-color-scheme: dark) {
     html:not([data-theme]) {
@@ -56,9 +61,11 @@ html[data-theme="dark"] {
         --line: #2C3A31;
         --accent: #7FC4A0;
         --accent-ink: #111813;
-        --chip-seedling-bg: #263318;   --chip-seedling-ink: #D4E8A6;
+        --chip-sprout-bg: #263318;     --chip-sprout-ink: #D4E8A6;
         --chip-budding-bg: #3A2810;    --chip-budding-ink: #F5C98F;
-        --chip-evergreen-bg: #7FC4A0;  --chip-evergreen-ink: #111813;
+        --chip-bloom-bg: #7FC4A0;      --chip-bloom-ink: #111813;
+        --chip-fruit-bg: #E6B183;      --chip-fruit-ink: #111813;
+        --chip-composted-bg: #2E2A22;  --chip-composted-ink: #D8CDBA;
     }
 }
 
@@ -78,9 +85,16 @@ html[data-theme="dark"] {
     --color-border-light: var(--line);
 }
 
-.stage-chip--seedling { background: var(--chip-seedling-bg); color: var(--chip-seedling-ink); }
+.stage-chip--sprout { background: var(--chip-sprout-bg); color: var(--chip-sprout-ink); }
 .stage-chip--budding { background: var(--chip-budding-bg); color: var(--chip-budding-ink); }
-.stage-chip--evergreen { background: var(--chip-evergreen-bg); color: var(--chip-evergreen-ink); }
+.stage-chip--bloom { background: var(--chip-bloom-bg); color: var(--chip-bloom-ink); }
+.stage-chip--fruit { background: var(--chip-fruit-bg); color: var(--chip-fruit-ink); }
+.stage-chip--dormant {
+    background: none;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+}
+.stage-chip--composted { background: var(--chip-composted-bg); color: var(--chip-composted-ink); }
 
 /* 02. Base ----------------------------------------------------------------- */
 html {
