@@ -32,24 +32,28 @@ jobs:
           BASE_REF: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
           DENYLIST: ${{ secrets.DENYLIST }}
 
-  # Lighthouse CI (#20): audits the built site on pull requests and writes the
-  # scores to the job summary. Warn only: a separate job with
+      # Later jobs audit this exact build instead of building again (#47)
+      - name: Share the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site/
+          retention-days: 1
+
+  # Lighthouse CI (#20): audits the site the build job built, on pull requests,
+  # and writes the scores to the job summary. Warn only: a separate job with
   # continue-on-error, so a low score never blocks a merge or Netlify deploy.
   lighthouse:
     if: github.event_name == 'pull_request'
+    needs: build
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: ruby/setup-ruby@v1
+      - name: Get the built site
+        uses: actions/download-artifact@v4
         with:
-          bundler-cache: true
-
-      - name: Build site
-        run: bundle exec jekyll build
-        env:
-          JEKYLL_ENV: production
+          name: site
+          path: _site
 
       - uses: actions/setup-node@v4
         with:
