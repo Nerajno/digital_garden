@@ -14,4 +14,5 @@ grep -rq 'note-banner--composted' _site/ || { echo "FAIL: no composted banner re
 for s in sprout budding bloom fruit dormant composted; do
   grep -q "stage-chip--$s" _site/index.html || { echo "FAIL: $s missing from homepage legend"; exit 1; }
 done
+! grep -nE 'seedling|evergreen' _data/now.yml || { echo "FAIL: old stage names in now.yml"; exit 1; }
 echo "BUILD CLEAN"
