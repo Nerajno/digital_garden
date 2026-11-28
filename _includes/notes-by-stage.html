@@ -23,11 +23,12 @@
         {%- assign tended = n.tended | default: n.date -%}
         {%- assign type = site.data.note_types | where: "id", n.type | first -%}
         {%- assign gist = n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 24 %}
-        <li data-item data-search="{{ n.title | append: ' ' | append: gist | downcase | escape }}">
+        {%- capture search_text -%}{{ n.title }} {{ gist }} {{ stage.label }} {{ type.label }}{%- endcapture %}
+        <li data-item data-search="{{ search_text | downcase | escape }}">
           <a class="notes-card" href="{{ n.url | relative_url }}">
             <span class="notes-card__title">{{ n.title }}</span>
             <span class="notes-card__gist">{{ gist }}</span>
-            <span class="notes-card__meta">{{ type.item | default: "Other" }} · <time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></span>
+            <span class="notes-card__meta">{{ type.item | default: "Other" }} · tended <time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></span>
           </a>
         </li>
         {%- endfor %}

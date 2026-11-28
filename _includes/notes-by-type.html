@@ -50,18 +50,25 @@
            which makes some browsers drop native table semantics. {%- endcomment %}
       <table class="notes-table" role="table">
         <thead role="rowgroup">
-          <tr role="row"><th scope="col" role="columnheader">Note</th><th scope="col" role="columnheader">Stage</th><th scope="col" role="columnheader">Tended</th></tr>
+          <tr role="row"><th scope="col" role="columnheader">Note</th><th scope="col" role="columnheader">Stage</th><th scope="col" role="columnheader"><abbr title="Last meaningful edit">Tended</abbr></th></tr>
         </thead>
         <tbody role="rowgroup">
           {%- for n in shelf_notes %}
           {%- assign tended = n.tended | default: n.date -%}
           {%- assign gist = n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 24 %}
-          <tr role="row" data-item data-search="{{ n.title | append: ' ' | append: gist | downcase | escape }}">
+          {%- capture shown_id -%}{%- include stage-of.html note=n -%}{%- endcapture -%}
+          {%- assign shown = site.data.stages | where: "id", shown_id | first -%}
+          {%- assign written = site.data.stages | where: "id", n.stage | first -%}
+          {%- comment -%} Search covers stage and type too (#86), from _data, never a hardcoded list {%- endcomment -%}
+          {%- capture search_text -%}{{ n.title }} {{ gist }} {{ shown.label }} {{ written.label }} {{ shelf_label }}{%- endcapture -%}
+          {%- comment -%} The Concepts shelf already says "Concept", so drop the title prefix there (display only) {%- endcomment -%}
+          {%- if shelf_id == "concept" -%}{%- assign row_title = n.title | remove_first: "Concept: " -%}{%- else -%}{%- assign row_title = n.title -%}{%- endif %}
+          <tr role="row" data-item data-search="{{ search_text | downcase | escape }}">
             <td role="cell">
-              <a class="notes-table__title" href="{{ n.url | relative_url }}">{{ n.title }}</a>
+              <a class="notes-table__title" href="{{ n.url | relative_url }}">{{ row_title }}</a>
               <p class="notes-table__excerpt">{{ gist }}</p>
             </td>
-            <td role="cell">{% if n.stage %}<span class="stage-chip stage-chip--{{ n.stage }}">{{ n.stage | capitalize }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
+            <td role="cell">{% if shown %}<span class="stage-chip stage-chip--{{ shown.id }}">{{ shown.label }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
             <td role="cell"><time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></td>
           </tr>
           {%- endfor %}
