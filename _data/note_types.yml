@@ -4,6 +4,8 @@
 #   label: shelf heading (By type view)
 #   item:  singular label on a note card (By stage view, Start here)
 #   blurb: short line beside the shelf heading
+#   track: flower | food. Picks which payoff stage a note of this type can
+#          reach: flower -> bloom, food -> fruit (two-track stages, #66)
 # Notes in the "Start here" row are left off the shelves, and a shelf with no
 # notes is not shown, so Indexes and About the garden only appear when a note
 # of that type is not featured.
@@ -11,19 +13,24 @@
   label: Concepts
   item: Concept
   blurb: one idea per note
+  track: flower
 - id: index
   label: Indexes
   item: Index
   blurb: lists that point elsewhere
+  track: flower
 - id: projects
   label: Projects & ideas
   item: Projects & ideas
   blurb: things in the ground
+  track: food
 - id: meta
   label: About the garden
   item: Meta
   blurb: how and why this exists
+  track: flower
 - id: work-notes
   label: Work notes
   item: Work notes
   blurb: quarterly, newest first
+  track: food
