@@ -132,9 +132,18 @@
             {%- elsif page.title contains "Concept" -%}{%- assign note_kind = "Concept" -%}
             {%- elsif page.url contains "Learnt" -%}{%- assign note_kind = "Index" -%}
             {%- else -%}{%- assign note_kind = "Note" -%}{%- endif -%}
+            {%- comment -%} Two-track stages (#66): any written stage in _data/stages.yml is valid.
+                 shown_stage is what the note displays (dormant is computed from `tended`). {%- endcomment -%}
             {%- assign valid_stage = false -%}
-            {%- if page.stage == "seedling" or page.stage == "budding" or page.stage == "evergreen" -%}
+            {%- assign written_stage = site.data.stages | where: "id", page.stage | first -%}
+            {%- if written_stage and written_stage.written -%}
                 {%- assign valid_stage = true -%}
+                {%- capture shown_stage_id -%}{%- include stage-of.html note=page -%}{%- endcapture -%}
+                {%- assign shown_stage = site.data.stages | where: "id", shown_stage_id | first -%}
+                {%- if shown_stage_id == "dormant" -%}
+                    {%- assign tended_epoch = page.tended | date: '%s' | plus: 0 -%}
+                    {%- assign resting_days = site.time | date: '%s' | plus: 0 | minus: tended_epoch | divided_by: 86400 -%}
+                {%- endif -%}
             {%- endif -%}
             {%- comment -%} On-this-page links from the rendered h2/h3 headings {%- endcomment -%}
             {%- assign toc_count = 0 -%}
@@ -165,8 +174,7 @@
                     {%- if valid_stage or page.date or page.tended -%}
                     <p class="note-meta">
                         {%- if valid_stage -%}
-                        {%- assign note_stage = site.data.stages | where: "id", page.stage | first -%}
-                        <a class="stage-chip stage-chip--{{ page.stage }} stage-chip--link" href="{{ '/notes?view=stage' | relative_url }}" title="{{ note_stage.meaning }}">{{ page.stage | capitalize }}<span class="is-sr-only">: {{ note_stage.meaning }} See all stages</span></a>
+                        <a class="stage-chip stage-chip--{{ shown_stage.id }} stage-chip--link" href="{{ '/notes?view=stage' | relative_url }}#plot-{{ shown_stage.id }}" title="{{ shown_stage.meaning }}">{{ shown_stage.label }}<span class="is-sr-only">: {{ shown_stage.meaning }} See all stages</span></a>
                         {%- endif -%}
                         {%- if page.date -%}
                         <span class="note-date">Planted <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time></span>
@@ -178,6 +186,9 @@
                         <span class="note-tag">{{ tag }}</span>
                         {%- endfor -%}
                     </p>
+                    {%- if shown_stage_id == "dormant" -%}
+                    <p class="note-resting">Resting at {{ written_stage.label }}, untended for {{ resting_days }} days.</p>
+                    {%- endif -%}
                     {%- endif -%}
                 </header>
                 <div class="note-grid">
@@ -186,7 +197,9 @@
                     </article>
                     <aside class="note-sidebar" aria-label="About this note">
                         {%- if valid_stage -%}
-                        {%- assign stages = "seedling,budding,evergreen" | split: "," -%}
+                        {%- assign note_type = site.data.note_types | where: "id", page.type | first -%}
+                        {%- if note_type.track == "food" -%}{%- assign payoff = "fruit" -%}{%- else -%}{%- assign payoff = "bloom" -%}{%- endif -%}
+                        {%- assign stages = "sprout,budding," | append: payoff | split: "," -%}
                         {%- assign current_index = 0 -%}
                         {%- for s in stages -%}{%- if s == page.stage -%}{%- assign current_index = forloop.index -%}{%- endif -%}{%- endfor -%}
                         <section class="note-card" aria-labelledby="growth-title">
@@ -198,14 +211,19 @@
                                 {%- else -%}{%- assign state = "future" -%}{%- endif -%}
                                 <li class="growth__step growth__step--{{ s }} growth__step--{{ state }}"{% if state == "current" %} aria-current="step"{% endif %}>
                                     <span class="growth__dot" aria-hidden="true"></span>
-                                    <span>{{ s | capitalize }}
-                                    {%- if state == "future" -%}&nbsp;· not yet
-                                    {%- elsif s == "seedling" and page.date -%}&nbsp;· <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time>
+                                    {%- assign step = site.data.stages | where: "id", s | first -%}
+                                    <span>{{ step.label }}
+                                    {%- if state == "future" and page.stage != "composted" -%}&nbsp;· not yet
+                                    {%- elsif state == "future" -%}
+                                    {%- elsif s == "sprout" and page.date -%}&nbsp;· <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time>
                                     {%- elsif state == "current" and page.tended -%}&nbsp;· <time datetime="{{ page.tended | date: '%Y-%m-%d' }}">{{ page.tended | date: '%-d %b %Y' }}</time>
                                     {%- endif -%}</span>
                                 </li>
                                 {%- endfor -%}
                             </ol>
+                            {%- if shown_stage_id == "dormant" or shown_stage_id == "composted" -%}
+                            <p class="growth__state"><span class="stage-chip stage-chip--{{ shown_stage.id }}">{{ shown_stage.label }}</span> {{ shown_stage.meaning }}</p>
+                            {%- endif -%}
                         </section>
                         {%- endif -%}
                         {%- if toc_count >= 2 -%}
