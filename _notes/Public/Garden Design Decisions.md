@@ -38,7 +38,7 @@ By August 2026 the garden had stopped looking alive, here are the things that ma
 - Eight links in my status tables pointed at files that never existed.
 - The banner was hotlinked from a Google image-search thumbnail.
 - There was no way to tell a rough note from a solid one.
-- The Rolodex had five unfilled `[ Term ]` cards, nine empty letters, and a code example that printed `9` where `{{ count }}` should be.
+- The Rolodex had five unfilled `[ Term ]` cards, nine empty letters, and a code example that printed `9` where `{% raw %}{{ count }}{% endraw %}` should be.
 - Dark mode forgot your choice on every visit, and keyboard users couldn't reach the toggle ( an accessibility issue ).
 
 ## Success criteria

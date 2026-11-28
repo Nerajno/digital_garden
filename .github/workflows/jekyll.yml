@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # repo_check.rb diffs against the base branch (#47)
 
       - uses: ruby/setup-ruby@v1
         with:
@@ -26,6 +28,9 @@ jobs:
         run: ./script/check-build.sh
         env:
           JEKYLL_ENV: production
+          # PRs diff against their base branch; pushes against the commit before the push
+          BASE_REF: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
+          DENYLIST: ${{ secrets.DENYLIST }}
 
   # Lighthouse CI (#20): audits the built site on pull requests and writes the
   # scores to the job summary. Warn only: a separate job with

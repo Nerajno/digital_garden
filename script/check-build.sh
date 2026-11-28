@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Unit tests for the content and repo checks (#47)
+script/test.sh > /tmp/check-tests.log 2>&1 || { tail -n 40 /tmp/check-tests.log; echo "TESTS FAILED"; exit 1; }
 if ! bundle exec jekyll build > /tmp/jekyll.log 2>&1; then
   tail -n 20 /tmp/jekyll.log; echo "BUILD FAILED"; exit 1
 fi
@@ -25,4 +27,6 @@ for t in flower food outside; do
 done
 grep -q "class=\"stage-icon\"" _site/notes.html || { echo "FAIL: no stage icons rendered on /notes"; exit 1; }
 ! grep -rn evergreen _data _includes assets/css || { echo "FAIL: evergreen still in _data, _includes or assets/css"; exit 1; }
+# Renamed/deleted notes need a 301; no private files or denylisted names (#47)
+ruby script/repo_check.rb "${BASE_REF:-origin/main}"
 echo "BUILD CLEAN"
