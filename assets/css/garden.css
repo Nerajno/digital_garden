@@ -95,6 +95,9 @@ html[data-theme="dark"] {
     border: 1px dashed var(--line);
 }
 .stage-chip--composted { background: var(--chip-composted-bg); color: var(--chip-composted-ink); }
+/* Stage icons (_includes/stage-icon.html): scale with the chip text, inherit its color */
+.stage-chip { display: inline-flex; align-items: center; gap: 0.3em; vertical-align: middle; }
+.stage-icon { flex: none; width: 1.1em; height: 1.1em; }
 
 /* 02. Base ----------------------------------------------------------------- */
 html {

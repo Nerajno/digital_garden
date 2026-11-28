@@ -91,6 +91,8 @@ The only allowed values, in order: **seedling → budding → evergreen**.
 Dark chips (bg / text): seedling `#263318` / `#D4E8A6`, budding `#3A2810` / `#F5C98F`, evergreen `#7FC4A0` / `#111813`.
 
 Layouts read the stage from front matter; never hardcode per-note values.
+Every chip shows its stage icon via `{% include stage-icon.html id=... %}` (inline SVG, `currentColor`,
+decorative); a new stage needs a `when` branch there.
 
 ## Dates
 

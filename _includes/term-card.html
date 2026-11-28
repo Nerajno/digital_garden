@@ -9,7 +9,7 @@
 <article class="term-card" id="{{ t.term | slugify }}" data-letter="{{ include.letter }}" data-topics="{{ topic_slugs | strip }}">
   <header class="term-card__head">
     <h3 class="term-card__term">{{ t.term }}</h3>
-    <span class="stage-chip stage-chip--{{ t.stage }}">{{ t.stage | capitalize }}</span>
+    <span class="stage-chip stage-chip--{{ t.stage }}">{% include stage-icon.html id=t.stage %}{{ t.stage | capitalize }}</span>
   </header>
   <ul class="term-card__topics" aria-label="Topics">
     {%- for topic in t.topics %}

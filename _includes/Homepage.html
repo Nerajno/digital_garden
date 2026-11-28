@@ -30,7 +30,7 @@
           {%- assign item_note = site.notes | where: "url", item.url | first -%}
           {%- if item_note -%}{%- capture item_stage -%}{%- include stage-of.html note=item_note -%}{%- endcapture -%}{%- else -%}{%- assign item_stage = item.stage -%}{%- endif -%}
           {%- assign item_stage_data = site.data.stages | where: "id", item_stage | first -%}
-          {%- if item_stage_data -%}<span class="stage-chip stage-chip--{{ item_stage_data.id }}">{{ item_stage_data.label }}</span>{%- endif -%}
+          {%- if item_stage_data -%}<span class="stage-chip stage-chip--{{ item_stage_data.id }}">{% include stage-icon.html id=item_stage_data.id %}{{ item_stage_data.label }}</span>{%- endif -%}
         </li>
         {%- endfor -%}
       </ul>
@@ -47,7 +47,7 @@
       <p class="stage-legend__blurb">{{ track.blurb }}</p>
       {%- for stage in track_stages %}
       <div class="stage-legend__item">
-        <span class="stage-chip stage-chip--{{ stage.id }}">{{ stage.label }}</span>
+        <span class="stage-chip stage-chip--{{ stage.id }}">{% include stage-icon.html id=stage.id %}{{ stage.label }}</span>
         <p>{{ stage.meaning }}</p>
       </div>
       {%- endfor %}
@@ -78,7 +78,7 @@
         <span class="recent__stage">
           {%- capture note_stage -%}{%- include stage-of.html note=note -%}{%- endcapture -%}
           {%- assign note_stage_data = site.data.stages | where: "id", note_stage | first -%}
-          {%- if note_stage_data -%}<span class="stage-chip stage-chip--{{ note_stage_data.id }}">{{ note_stage_data.label }}</span>{%- endif -%}
+          {%- if note_stage_data -%}<span class="stage-chip stage-chip--{{ note_stage_data.id }}">{% include stage-icon.html id=note_stage_data.id %}{{ note_stage_data.label }}</span>{%- endif -%}
         </span>
         <div class="recent__body">
           <a class="recent__title" href="{{ note.url | relative_url }}">{{ note.title }}</a>
