@@ -36,3 +36,6 @@ gem "webrick", "~> 1.7"
 # No longer default gems in Ruby 3.4+/4.0; required by Jekyll and its deps
 gem "logger"
 gem "bigdecimal"
+
+# Unit tests for the content and repo checks (#47): script/test.sh
+gem "minitest", "~> 5.25", group: :test
