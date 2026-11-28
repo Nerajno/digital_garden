@@ -1077,6 +1077,8 @@ p.meta-title { margin: 0; }
 .notes-page a.notes-table__title:hover { color: var(--accent); text-decoration: underline; }
 .notes-table__excerpt { margin: 0.125rem 0 0 !important; font-size: 0.875rem; color: var(--muted); }
 .notes-muted { color: var(--muted); font-size: 0.85rem; }
+/* A shelf whose notes are all in Start here (#83): heading plus one pointer line, no table */
+.notes-shelf__pointer { margin: 0.75rem 0 0 !important; padding: 0 0.5rem; font-size: 0.9375rem; color: var(--muted); }
 
 .notes-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr)); gap: 1.25rem; align-items: start; }
 .notes-plot { display: grid; gap: 0.75rem; padding: 1rem; background: var(--notes-well); border-radius: 16px; }

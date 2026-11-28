@@ -30,7 +30,8 @@ title: All notes
     })(document.currentScript.parentNode);
   </script>
   <header class="notes-head">
-    <p class="notes-meta">{{ notes.size }} notes · last tended <time datetime="{{ last_tended }}">{{ last_tended | date: '%-d %b %Y' }}</time></p>
+    {%- assign shelved_count = notes.size | minus: start_here.size %}
+    <p class="notes-meta">{{ notes.size }} notes{% if start_here.size > 0 %} · {{ start_here.size }} to start with, {{ shelved_count }} on the shelves{% endif %} · last tended <time datetime="{{ last_tended }}">{{ last_tended | date: '%-d %b %Y' }}</time></p>
     <h1 class="notes-title">{{ page.title }}</h1>
     <p class="notes-intro">Notes from a junior front-end developer growing into a technical consultant. Start with the three below, then browse by type, or see how far along everything is.</p>
   </header>

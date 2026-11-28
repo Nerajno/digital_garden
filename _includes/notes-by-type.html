@@ -1,7 +1,9 @@
 {%- comment -%}
   /notes "By type" view: one shelf (table) per type in _data/note_types.yml, then "Other" for
   notes with a missing or unknown type. Expects `notes` (feed: show) from pages/notes.md.
-  Notes featured in "Start here" are left off the shelves; empty shelves are not shown.
+  Notes featured in "Start here" are left off the shelves. A shelf whose only notes are featured
+  keeps its heading with a one-line pointer to Start here (#83), so every type has a shelf; a type
+  with no shown notes at all is not shown.
   Work notes run newest first; other shelves A–Z. Tended falls back to date.
 {%- endcomment -%}
 {%- assign shelf_ids = site.data.note_types | map: "id" -%}
@@ -27,6 +29,16 @@
       {%- assign shelf_notes = shelved | where: "type", shelf_id | sort_natural: "title" -%}
     {%- endif -%}
   {%- endif -%}
+  {%- assign featured = notes | where_exp: "n", "n.start_here" | where: "type", shelf_id -%}
+  {%- if shelf_notes.size == 0 and featured.size > 0 and shelf_id != "other" %}
+  <section class="notes-shelf notes-shelf--pointer" aria-labelledby="shelf-{{ shelf_id }}" data-group>
+    <div class="notes-shelf__head">
+      <h3 class="notes-shelf__title" id="shelf-{{ shelf_id }}">{{ shelf_label }}</h3>
+      {%- if shelf_blurb != "" %}<p class="notes-shelf__blurb">{{ shelf_blurb }}</p>{% endif %}
+    </div>
+    <p class="notes-shelf__pointer">{% for n in featured %}{% if forloop.last and forloop.length > 1 %} and {% elsif forloop.index > 1 %}, {% endif %}<a href="{{ n.url | relative_url }}">{{ n.title }}</a>{% endfor %} {% if featured.size == 1 %}is{% else %}are{% endif %} in <a href="#start-here-title">Start here</a>, above.</p>
+  </section>
+  {%- endif %}
   {%- if shelf_notes.size > 0 %}
   <section class="notes-shelf" aria-labelledby="shelf-{{ shelf_id }}" data-group>
     <div class="notes-shelf__head">
