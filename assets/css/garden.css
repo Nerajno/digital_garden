@@ -1062,6 +1062,28 @@ p.meta-title { margin: 0; }
 .notes-card__meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
 .notes-plot__empty { margin: 0 !important; padding: 1.5rem 1rem; border: 1px dashed var(--muted); border-radius: var(--radius); font-size: 0.875rem; line-height: 1.5; text-align: center; color: var(--muted); }
 
+/* Shelf rows as cards on phones (#82): title + excerpt, then stage chip and tended date on one
+   line. Desktop keeps the table. Roles in notes-by-type.html keep table semantics. */
+@media screen and (max-width: 40rem) {
+    .notes-table { min-width: 0; }
+    .notes-table,
+    .notes-table tbody { display: block; }
+    .notes-table thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
+    .notes-table tbody tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.875rem 0.25rem;
+        border-top: 1px solid var(--line);
+    }
+    .notes-page .notes-table td { padding: 0; border: 0; } /* beats Bulma's .content table td */
+    .notes-table td:first-child { grid-column: 1 / -1; }
+}
+
 .notes-key { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.25rem !important; padding-top: 1.25rem; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
 
 /* 09. Motion --------------------------------------------------------------- */
