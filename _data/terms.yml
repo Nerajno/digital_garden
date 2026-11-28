@@ -318,6 +318,26 @@
     url: https://vuejs.org/guide/scaling-up/ssr
     label: "Vue 3 Docs: SSR"
 
+- term: State Machine
+  topics: [General Dev]
+  stage: sprout
+  added: 2026-11-28
+  my_version: >-
+    Instead of a pile of flags like <code>isLoading</code> and <code>isError</code> that can contradict each other, there's one <code>status</code> with a few named values, and a short list of moves allowed between them. This garden's growth stages work that way: a note goes sprout, then budding, then bloom or fruit, and a build check blocks any move that isn't on the list.
+  definition: >-
+    A model with a fixed set of states, exactly one of which is current, and transitions that move it from one state to another in response to events. Anything not listed as a transition can't happen.
+  example_lang: js
+  example: |-
+    const moves = {
+      idle: ['submitting'],
+      submitting: ['success', 'error'],
+      error: ['submitting'],
+    }
+    const canMove = (from, to) => (moves[from] || []).includes(to)
+  docs:
+    url: https://en.wikipedia.org/wiki/Finite-state_machine
+    label: "Wikipedia: Finite-state machine"
+
 - term: toReversed()
   topics: [JavaScript]
   stage: budding
