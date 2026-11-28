@@ -13,11 +13,27 @@
     root.setAttribute('data-js-view', view);
     all('[data-view]').forEach(function (el) { el.hidden = el.dataset.view !== view; });
     all('[data-view-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view)); });
+    syncWraps();
     if (save) {
       var params = new URLSearchParams(location.search);
       params.set('view', view);
       history.replaceState(null, '', location.pathname + '?' + params);
     }
+  }
+
+  // Shelf table wraps ship with role="region" + tabindex="0" so they stay keyboard-scrollable
+  // without JS. Drop both where the table fits, so there are no dead Tab stops (#84).
+  function syncWraps() {
+    all('.notes-table-wrap').forEach(function (w) {
+      if (w.offsetParent === null) return; // hidden view: measure when it is shown
+      if (w.scrollWidth > w.clientWidth) {
+        w.setAttribute('role', 'region');
+        w.setAttribute('tabindex', '0');
+      } else {
+        w.removeAttribute('role');
+        w.removeAttribute('tabindex');
+      }
+    });
   }
 
   function filter() {
@@ -33,6 +49,8 @@
     b.addEventListener('click', function () { show(b.dataset.viewBtn, true); filter(); });
   });
   input.addEventListener('input', filter);
+  var resizeTimer;
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(syncWraps, 150); });
   all('[data-js-only]').forEach(function (el) { el.hidden = false; });
   all('[data-no-js]').forEach(function (el) { el.hidden = true; });
   show(new URLSearchParams(location.search).get('view'), false);

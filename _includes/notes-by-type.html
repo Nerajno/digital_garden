@@ -34,21 +34,23 @@
       {%- if shelf_blurb != "" %}<p class="notes-shelf__blurb">{{ shelf_blurb }}</p>{% endif %}
     </div>
     <div class="notes-table-wrap" role="region" aria-labelledby="shelf-{{ shelf_id }}" tabindex="0">
-      <table class="notes-table">
-        <thead>
-          <tr><th scope="col">Note</th><th scope="col">Stage</th><th scope="col">Tended</th></tr>
+      {%- comment -%} Explicit table roles: below 40rem the rows are restyled as cards (display: grid),
+           which makes some browsers drop native table semantics. {%- endcomment %}
+      <table class="notes-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row"><th scope="col" role="columnheader">Note</th><th scope="col" role="columnheader">Stage</th><th scope="col" role="columnheader">Tended</th></tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {%- for n in shelf_notes %}
           {%- assign tended = n.tended | default: n.date -%}
           {%- assign gist = n.summary | default: n.excerpt | strip_html | normalize_whitespace | truncatewords: 24 %}
-          <tr data-item data-search="{{ n.title | append: ' ' | append: gist | downcase | escape }}">
-            <td>
+          <tr role="row" data-item data-search="{{ n.title | append: ' ' | append: gist | downcase | escape }}">
+            <td role="cell">
               <a class="notes-table__title" href="{{ n.url | relative_url }}">{{ n.title }}</a>
               <p class="notes-table__excerpt">{{ gist }}</p>
             </td>
-            <td>{% if n.stage %}<span class="stage-chip stage-chip--{{ n.stage }}">{{ n.stage | capitalize }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
-            <td><time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></td>
+            <td role="cell">{% if n.stage %}<span class="stage-chip stage-chip--{{ n.stage }}">{{ n.stage | capitalize }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
+            <td role="cell"><time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></td>
           </tr>
           {%- endfor %}
         </tbody>
