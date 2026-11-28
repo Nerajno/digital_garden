@@ -52,7 +52,7 @@
       {%- endfor %}
       <section class="notes-plot" aria-labelledby="{{ plot_id }}" data-group>
         <div class="notes-plot__head">
-          <h4 class="notes-plot__title" id="{{ plot_id }}"><span class="stage-chip stage-chip--{{ stage.id }}">{{ stage.label }}</span></h4>
+          <h4 class="notes-plot__title" id="{{ plot_id }}"><span class="stage-chip stage-chip--{{ stage.id }}">{% include stage-icon.html id=stage.id %}{{ stage.label }}</span></h4>
           <span class="notes-count">{{ plot_notes.size }} {% if plot_notes.size == 1 %}note{% else %}notes{% endif %}</span>
         </div>
         <p class="notes-plot__meaning">{{ stage.plot | default: stage.meaning }}</p>

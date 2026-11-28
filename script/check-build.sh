@@ -23,4 +23,5 @@ grep -rq 'growth__origin' _site/note/ || { echo "FAIL: no origin line rendered o
 for t in flower food outside; do
   grep -q "data-track=\"$t\"" _site/notes.html || { echo "FAIL: track $t missing from /notes"; exit 1; }
 done
+grep -q "class=\"stage-icon\"" _site/notes.html || { echo "FAIL: no stage icons rendered on /notes"; exit 1; }
 echo "BUILD CLEAN"

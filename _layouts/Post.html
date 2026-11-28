@@ -174,7 +174,7 @@
                     {%- if valid_stage or page.date or page.tended -%}
                     <p class="note-meta">
                         {%- if valid_stage -%}
-                        <a class="stage-chip stage-chip--{{ shown_stage.id }} stage-chip--link" href="{{ '/notes?view=stage' | relative_url }}#plot-{% if shown_stage.track == 'both' %}{% assign chip_type = site.data.note_types | where: 'id', page.type | first %}{{ chip_type.track | default: 'flower' }}-{% endif %}{{ shown_stage.id }}" title="{{ shown_stage.meaning }}">{{ shown_stage.label }}<span class="is-sr-only">: {{ shown_stage.meaning }} See all stages</span></a>
+                        <a class="stage-chip stage-chip--{{ shown_stage.id }} stage-chip--link" href="{{ '/notes?view=stage' | relative_url }}#plot-{% if shown_stage.track == 'both' %}{% assign chip_type = site.data.note_types | where: 'id', page.type | first %}{{ chip_type.track | default: 'flower' }}-{% endif %}{{ shown_stage.id }}" title="{{ shown_stage.meaning }}">{% include stage-icon.html id=shown_stage.id %}{{ shown_stage.label }}<span class="is-sr-only">: {{ shown_stage.meaning }} See all stages</span></a>
                         {%- endif -%}
                         {%- if page.date -%}
                         <span class="note-date">Planted <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time></span>
@@ -246,7 +246,7 @@
                                 {%- endfor -%}
                             </ol>
                             {%- if shown_stage_id == "dormant" or shown_stage_id == "composted" -%}
-                            <p class="growth__state"><span class="stage-chip stage-chip--{{ shown_stage.id }}">{{ shown_stage.label }}</span> {{ shown_stage.meaning }}</p>
+                            <p class="growth__state"><span class="stage-chip stage-chip--{{ shown_stage.id }}">{% include stage-icon.html id=shown_stage.id %}{{ shown_stage.label }}</span> {{ shown_stage.meaning }}</p>
                             {%- endif -%}
                         </section>
                         {%- endif -%}

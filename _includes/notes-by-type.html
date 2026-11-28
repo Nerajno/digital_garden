@@ -68,7 +68,7 @@
               <a class="notes-table__title" href="{{ n.url | relative_url }}">{{ row_title }}</a>
               <p class="notes-table__excerpt">{{ gist }}</p>
             </td>
-            <td role="cell">{% if shown %}<span class="stage-chip stage-chip--{{ shown.id }}">{{ shown.label }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
+            <td role="cell">{% if shown %}<span class="stage-chip stage-chip--{{ shown.id }}">{% include stage-icon.html id=shown.id %}{{ shown.label }}</span>{% else %}<span class="notes-muted">Unstaged</span>{% endif %}</td>
             <td role="cell"><time datetime="{{ tended | date: '%Y-%m-%d' }}">{{ tended | date: '%-d %b %Y' }}</time></td>
           </tr>
           {%- endfor %}
