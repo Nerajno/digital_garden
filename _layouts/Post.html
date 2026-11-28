@@ -207,6 +207,10 @@
                         {%- assign stages = "sprout,budding," | append: payoff | split: "," -%}
                         {%- assign current_index = 0 -%}
                         {%- for s in stages -%}{%- if s == page.stage -%}{%- assign current_index = forloop.index -%}{%- endif -%}{%- endfor -%}
+                        {%- comment -%} Origin (#88): how the note got here, shown as words on the step it starts at.
+                             Absent = seed. A graft starts at budding, so sprout reads as skipped. {%- endcomment -%}
+                        {%- assign origin = site.data.origins | where: "id", page.origin | first -%}
+                        {%- unless origin -%}{%- assign origin = site.data.origins | where: "id", "seed" | first -%}{%- endunless -%}
                         <section class="note-card" aria-labelledby="growth-title">
                             <h2 id="growth-title" class="note-card__title">Growth</h2>
                             <ol class="growth">
@@ -218,9 +222,10 @@
                                     <span class="growth__dot" aria-hidden="true"></span>
                                     {%- assign step = site.data.stages | where: "id", s | first -%}
                                     <span>{{ step.label }}
-                                    {%- if state == "future" and page.stage != "composted" -%}&nbsp;· not yet
+                                    {%- if s == "sprout" and origin.starts_at != "sprout" -%}&nbsp;· <span class="growth__origin">skipped, {{ origin.verb | downcase }}</span>
+                                    {%- elsif state == "future" and page.stage != "composted" -%}&nbsp;· not yet
                                     {%- elsif state == "future" -%}
-                                    {%- elsif s == "sprout" and page.date -%}&nbsp;· <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time>
+                                    {%- elsif s == origin.starts_at and page.date -%}&nbsp;· <span class="growth__origin" title="{{ origin.meaning }}">{{ origin.verb }} <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%-d %b %Y' }}</time></span>
                                     {%- elsif state == "current" and page.tended -%}&nbsp;· <time datetime="{{ page.tended | date: '%Y-%m-%d' }}">{{ page.tended | date: '%-d %b %Y' }}</time>
                                     {%- endif -%}</span>
                                 </li>

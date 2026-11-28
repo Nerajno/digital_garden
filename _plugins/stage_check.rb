@@ -10,6 +10,7 @@
 #   4. stage: composted needs a non-empty composted_reason
 #   5. composted_reason on a note that isn't composted
 #   6. dormant is computed from `tended`, never written
+#   7. origin is an id in _data/origins.yml, or absent (absent = seed)
 Jekyll::Hooks.register :site, :post_read do |site|
   stages  = site.data["stages"] || []
   written = stages.select { |s| s["written"] }.map { |s| s["id"] }
@@ -22,6 +23,11 @@ Jekyll::Hooks.register :site, :post_read do |site|
     stage  = doc.data["stage"]
     reason = doc.data["composted_reason"].to_s.strip
     track  = tracks[doc.data["type"]]
+
+    origins = (site.data["origins"] || []).map { |o| o["id"] }
+    if doc.data.key?("origin") && !origins.include?(doc.data["origin"])
+      warn.(doc, "has unknown origin '#{doc.data["origin"]}'. Allowed: #{origins.join(", ")} (or no origin, which means seed)")
+    end
 
     if stage == "dormant"
       warn.(doc, "has stage 'dormant', which is computed from `tended` and never written. Use one of: #{allowed}")

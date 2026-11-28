@@ -4,6 +4,7 @@ feed: hide
 date: {{date:YYYY-MM-DD}}
 tended: {{date:YYYY-MM-DD}}
 stage: sprout
+# origin: transplant   # seed | transplant | graft (absent = seed)
 type: work-notes
 summary: "[One line for /notes: the quarter's main focus]"
 ---
