@@ -3,7 +3,7 @@ title: "Draft and preview flags for blog posts"
 feed: show
 date: 2026-11-27
 tended: 2026-11-27
-stage: seedling
+stage: sprout
 type: projects
 summary: "Two kinds of not ready: draft hides a post everywhere, preview shows it only on my machine."
 ---

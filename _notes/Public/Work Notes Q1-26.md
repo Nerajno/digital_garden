@@ -2,7 +2,7 @@
 title: Q1 2026 - Work Notes
 feed: show
 date: 2026-01-01
-stage: seedling
+stage: sprout
 tended: 2026-03-26
 type: work-notes
 summary: "Portfolio to the new standard; projects to Vue and vanilla JS."
