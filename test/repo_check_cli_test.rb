@@ -79,4 +79,19 @@ class RepoCheckCliTest < Minitest::Test
     assert_match(/repo check: notes.md:1: matches denylist entry #2/, out)
     refute_match(/acme/i, out)
   end
+
+  def test_cli_move_keeping_url_exits_0
+    git "checkout", "-q", "-b", "pr"
+    FileUtils.mkdir_p(File.join(@dir, "_notes/Public/sub"))
+    git "mv", "_notes/Public/Old Note.md", "_notes/Public/sub/Old Note.md"
+    git "commit", "-q", "-m", "move"
+    out, status = run_check("main")
+    assert status.success?, out
+  end
+
+  def test_cli_base_equal_to_head_says_nothing_to_check
+    out, status = run_check("main")
+    assert status.success?, out
+    assert_match(/no commits since main, nothing to check for redirects/, out)
+  end
 end

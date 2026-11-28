@@ -90,4 +90,30 @@ class RepoRulesTest < Minitest::Test
   def test_empty_denylist_no_findings
     assert_empty RepoRules.denylist(files: [{ path: "a.md", text: "Acme\n" }], terms: [])
   end
+
+  def test_denylist_redacts_path_containing_term
+    files = [{ path: "_notes/Public/Acme Project.md", text: "Acme shipped\n" }]
+    findings = RepoRules.denylist(files: files, terms: ["acme"])
+    refute_empty findings
+    findings.each { |f| refute_match(/acme/i, f.to_s) }
+  end
+
+  def test_denylist_flags_term_in_filename_only
+    files = [{ path: "_notes/Public/Acme.md", text: "nothing here\n" }]
+    findings = RepoRules.denylist(files: files, terms: ["acme"])
+    assert_equal 1, findings.size
+    assert_equal 0, findings.first.line
+    assert_includes findings.first.message, "#1"
+    refute_match(/acme/i, findings.first.to_s)
+  end
+
+  def test_rename_keeping_url_needs_no_redirect
+    old = "---\ntitle: Credits\npermalink: /credits\n---\nBody\n"
+    moved = { status: "R", old_path: "_notes/Public/Credits.md", old_text: old,
+              new_path: "_notes/Public/Credits Page.md", new_text: old }
+    assert_empty redirects([moved], "")
+    sub = { status: "R", old_path: "_notes/Public/Old Note.md", old_text: NOTE,
+            new_path: "_notes/Public/sub/Old Note.md", new_text: NOTE }
+    assert_empty redirects([sub], "")
+  end
 end

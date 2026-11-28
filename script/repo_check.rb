@@ -38,14 +38,19 @@ end
 
 if git("rev-parse", "--verify", "--quiet", "#{base}^{commit}").last
   merge_base = git("merge-base", base, "HEAD").first.strip
+  note "no commits since #{base}, nothing to check for redirects" if merge_base == git("rev-parse", "HEAD").first.strip
   diff = git("diff", "--name-status", "-M", "-z", "--diff-filter=DR", "#{merge_base}..HEAD", "--", "_notes/Public").first
   fields = diff.split("\0")
   changes = []
   until fields.empty?
     status = fields.shift
-    old_path = fields.shift
-    fields.shift if status.start_with?("R")
-    changes << { status: status[0], old_path: old_path, old_text: git("show", "#{merge_base}:#{old_path}").first }
+    change = { status: status[0], old_path: fields.shift }
+    change[:old_text] = git("show", "#{merge_base}:#{change[:old_path]}").first
+    if status.start_with?("R")
+      change[:new_path] = fields.shift
+      change[:new_text] = git("show", "HEAD:#{change[:new_path]}").first
+    end
+    changes << change
   end
   redirects_text = File.exist?("_redirects") ? File.read("_redirects") : ""
   findings.concat(RepoRules.redirects(changes: changes, redirects_text: redirects_text))
