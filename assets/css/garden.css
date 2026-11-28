@@ -1060,6 +1060,10 @@ p.meta-title { margin: 0; }
 .notes-table th:nth-child(2) { width: 7.5rem; }
 .notes-table th:nth-child(3) { width: 9.375rem; }
 .notes-table td { padding: 0.875rem 0.5rem; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+/* No zebra rows (#85): style.css bands thead/tbody rows globally (0,1,2); match it here so the
+   --line dividers do the work. Note-page Markdown tables keep the legacy rule. */
+.notes-table thead tr,
+.notes-table tbody tr { background-color: transparent; }
 .notes-table time { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
 .notes-page a.notes-table__title { font-weight: 600; color: var(--ink); text-decoration: none; }
 .notes-page a.notes-table__title:hover { color: var(--accent); text-decoration: underline; }
