@@ -16,12 +16,12 @@ Two front matter flags for blog posts on my portfolio site: `draft` hides a post
 
 ## Why I'm building it
 
-The only way I could see a finished post was to push it live. That meant typos, broken images and layout bugs showed up in production first, where readers saw them before I did. I wanted a safe place to read a post exactly as it will look, before anyone else can.
+The only way I could see a finished post was to push it live or to modify its date. That meant typos, broken images and layout bugs showed up in production first or irritation to me. I wanted a safe place to read a post exactly as it will look, before anyone else can.
 
 There are two different stages of "not ready":
 
 - **Draft:** I'm still writing it. I don't want to see it rendered anywhere yet.
-- **Preview:** the writing is done and I want to review it in the real layout, with real fonts, real images, the index and tags, but only on my own machine.
+- **Preview:** the writing is done and I want to review it in the real layout, with real fonts, real images, the index and tags, but only on my own machine or a setup of my choosing. I don't want anyone else to see it yet. ( I may need to add a shared secret to the URL for a team preview, but that's a separate feature.)
 
 One flag can't express both, so I added two.
 
@@ -80,7 +80,7 @@ The helper `isVisible(data, isProd)` takes `isProd` as an argument that defaults
 - **Use the framework's documented pattern first.** The Astro docs already show a dev-only draft filter, and I extended it instead of inventing my own.
 - **Ship then polish.** Deploy previews on Netlify and a pre-publish checklist are follow-ups, not blockers.
 
-## Check yourself
+## Check yourself to see if you understand
 
 1. A post has `draft: true` and `preview: true`. Does it show in dev? Why not?
 2. Why is filtering in `getStaticPaths` safer than hiding a post with CSS or a runtime `if`?
