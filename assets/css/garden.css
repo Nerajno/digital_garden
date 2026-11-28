@@ -602,21 +602,23 @@ pre.highlight {
 
 .growth { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .growth__step { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); }
+/* Each step is a badge with its stage icon, in that stage's chip colors (done and current) */
 .growth__dot {
     flex: none;
-    width: 0.75rem;
-    height: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
-    border: 2px solid var(--accent);
-    background: transparent;
+    border: 1.5px solid transparent;
 }
-.growth__step--done .growth__dot,
-.growth__step--current .growth__dot { border-color: transparent; }
-.growth__step--sprout .growth__dot { background: #7A9A3A; }
-.growth__step--budding .growth__dot { background: #C27A2C; }
-.growth__step--bloom .growth__dot { background: var(--accent); }
-.growth__step--fruit .growth__dot { background: var(--chip-fruit-bg); }
-.growth__step--future .growth__dot { background: transparent; border-color: var(--muted); }
+.growth__dot .stage-icon { width: 0.9rem; height: 0.9rem; }
+.growth__step--sprout .growth__dot { background: var(--chip-sprout-bg); color: var(--chip-sprout-ink); }
+.growth__step--budding .growth__dot { background: var(--chip-budding-bg); color: var(--chip-budding-ink); }
+.growth__step--bloom .growth__dot { background: var(--chip-bloom-bg); color: var(--chip-bloom-ink); }
+.growth__step--fruit .growth__dot { background: var(--chip-fruit-bg); color: var(--chip-fruit-ink); }
+.growth__step--future .growth__dot { background: transparent; color: var(--muted); border: 1.5px dashed var(--muted); }
 .growth__step--current { color: var(--ink); font-weight: 600; }
 .growth__step--current .growth__dot { box-shadow: 0 0 0 3px var(--line); }
 /* Dormant and Composted are states, not steps (#74): one line under the ladder */
