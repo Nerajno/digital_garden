@@ -21,7 +21,7 @@
 {%- endcapture -%}
 {%- assign term_letters = letters_csv | split: "," -%}
 {%- assign topics = terms | map: "topics" | join: "|" | split: "|" | uniq | sort_natural -%}
-{%- assign evergreen = terms | where: "stage", "evergreen" -%}
+{%- assign bloom = terms | where: "stage", "bloom" -%}
 
 <div class="rolodex-page spindle" data-spindle>
   <div class="spindle__actions" data-js-only hidden>
@@ -54,7 +54,7 @@
 
   <section class="spindle__deck" aria-labelledby="spindle-deck-title">
     <h2 class="is-sr-only" id="spindle-deck-title">Term cards</h2>
-    <p class="spindle__count"><span data-count></span><span>{{ terms.size }} terms · {{ topics.size }} topics · {{ evergreen.size }} evergreen</span></p>
+    <p class="spindle__count"><span data-count></span><span>{{ terms.size }} terms · {{ topics.size }} topics · {{ bloom.size }} in bloom</span></p>
     <p class="is-sr-only" aria-live="polite" data-live></p>
     <div class="spindle__cards">
       {%- for t in terms %}

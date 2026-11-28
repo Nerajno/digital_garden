@@ -4,7 +4,8 @@
 #   term:         display name; its first letter (ignoring case and leading
 #                 punctuation) picks the A–Z group
 #   topics:       list; each becomes a filter button
-#   stage:        seedling | budding | evergreen
+#   stage:        sprout | budding | bloom (terms are concepts: flower track,
+#                 never fruit, dormant or composted)
 #   added:        YYYY-MM-DD
 #   my_version:   how it clicked, in my own words (inline HTML allowed)
 #   definition:   the official explanation (inline HTML allowed)
@@ -33,7 +34,7 @@
 
 - term: Build-time Environment Variables
   topics: [Astro, Build & Architecture]
-  stage: seedling
+  stage: sprout
   added: 2026-11-27
   my_version: >-
     <code>import.meta.env.PROD</code> isn't checked while the site runs. Astro swaps it for a plain <code>true</code> or <code>false</code> when it builds, so code behind a <code>false</code> check never ships. That makes build-time checks safer than runtime checks for keeping things private: there's nothing left to leak.
@@ -62,7 +63,7 @@
 
 - term: Code Smell
   topics: [General Dev]
-  stage: seedling
+  stage: sprout
   added: 2026-10-23
   my_version: >-
     Code that works but feels off when one reads it: a function that keeps growing, the same logic copied in three places, a component that takes ten props. It's not a bug yet, it's a hint that the next change is going to hurt. When I notice one, I ask whether a small refactor now saves me later ( preventative coding).
@@ -121,7 +122,7 @@
 
 - term: Content Collections
   topics: [Astro]
-  stage: seedling
+  stage: sprout
   added: 2026-11-27
   my_version: >-
     A folder of Markdown posts with a schema on top. Every post's frontmatter is checked against that schema at build time, so a typo in a field breaks the build on my machine instead of breaking a page in production.
@@ -142,7 +143,7 @@
 
 - term: getStaticPaths()
   topics: [Astro]
-  stage: seedling
+  stage: sprout
   added: 2026-11-27
   my_version: >-
     On a static Astro site, a dynamic page only exists if <code>getStaticPaths()</code> returns it. Filter a post out there and it has no URL at all in production: guessing the slug just gives a 404.
@@ -235,7 +236,7 @@
 
 - term: Schema Defaults
   topics: [Astro, JavaScript]
-  stage: seedling
+  stage: sprout
   added: 2026-11-27
   my_version: >-
     Defaults let you add a new field without touching every existing file. Old posts that never had <code>draft</code> still pass, because <code>.default(false)</code> fills it in.
@@ -273,7 +274,7 @@
 
 - term: Single Source of Truth
   topics: [General Dev]
-  stage: seedling
+  stage: sprout
   added: 2026-11-27
   my_version: >-
     When the same rule applies in many places, put it in one function. My post route, blog index, tags, RSS and sitemap all call one <code>getVisiblePosts()</code> helper, because if each filtered on its own I'd eventually forget one and leak a draft into the feed.

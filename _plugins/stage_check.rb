@@ -10,6 +10,7 @@
 #   4. stage: composted needs a non-empty composted_reason
 #   5. composted_reason on a note that isn't composted
 #   6. dormant is computed from `tended`, never written
+#   7. Rolodex terms (_data/terms.yml) are concepts: sprout, budding or bloom
 Jekyll::Hooks.register :site, :post_read do |site|
   stages  = site.data["stages"] || []
   written = stages.select { |s| s["written"] }.map { |s| s["id"] }
@@ -44,5 +45,11 @@ Jekyll::Hooks.register :site, :post_read do |site|
     if stage != "composted" && !reason.empty?
       warn.(doc, "has a composted_reason but stage '#{stage || "none"}'. Set stage: composted or remove composted_reason")
     end
+  end
+
+  term_stages = %w[sprout budding bloom]
+  (site.data["terms"] || []).each do |t|
+    next if t["stage"].nil? || term_stages.include?(t["stage"])
+    Jekyll.logger.warn "Warning:", "stage check: _data/terms.yml term '#{t["term"]}' has stage '#{t["stage"]}'. Terms are concepts: use #{term_stages.join(", ")}"
   end
 end

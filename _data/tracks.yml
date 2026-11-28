@@ -1,0 +1,16 @@
+# Groups for the homepage stage legend (two-track stages, #66), in order.
+# id matches `track:` in _data/stages.yml.
+#   label: group heading
+#   blurb: one line under the heading
+- id: both
+  label: Shared
+  blurb: Every note starts here.
+- id: flower
+  label: Flower track
+  blurb: Concepts, indexes and notes about the garden. They bloom.
+- id: food
+  label: Food track
+  blurb: Projects and work notes. They fruit.
+- id: outside
+  label: Outside the growth path
+  blurb: States, not steps.
