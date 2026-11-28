@@ -27,7 +27,10 @@
         {%- for item in now.items -%}
         <li class="now-card__item">
           <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
-          <span class="stage-chip stage-chip--{{ item.stage }}">{{ item.stage | capitalize }}</span>
+          {%- assign item_note = site.notes | where: "url", item.url | first -%}
+          {%- if item_note -%}{%- capture item_stage -%}{%- include stage-of.html note=item_note -%}{%- endcapture -%}{%- else -%}{%- assign item_stage = item.stage -%}{%- endif -%}
+          {%- assign item_stage_data = site.data.stages | where: "id", item_stage | first -%}
+          {%- if item_stage_data -%}<span class="stage-chip stage-chip--{{ item_stage_data.id }}">{{ item_stage_data.label }}</span>{%- endif -%}
         </li>
         {%- endfor -%}
       </ul>
@@ -36,11 +39,20 @@
   </section>
 
   <section class="stage-legend" aria-label="Growth stages">
-    {%- for stage in site.data.stages %}
-    <div class="stage-legend__item">
-      <span class="stage-chip stage-chip--{{ stage.id }}">{{ stage.label }}</span>
-      <p>{{ stage.meaning }}</p>
+    {%- for track in site.data.tracks %}
+    {%- assign track_stages = site.data.stages | where: "track", track.id -%}
+    {%- if track_stages.size > 0 %}
+    <div class="stage-legend__group stage-legend__group--{{ track.id }}" role="group" aria-labelledby="legend-{{ track.id }}">
+      <p class="stage-legend__heading" id="legend-{{ track.id }}">{{ track.label }}</p>
+      <p class="stage-legend__blurb">{{ track.blurb }}</p>
+      {%- for stage in track_stages %}
+      <div class="stage-legend__item">
+        <span class="stage-chip stage-chip--{{ stage.id }}">{{ stage.label }}</span>
+        <p>{{ stage.meaning }}</p>
+      </div>
+      {%- endfor %}
     </div>
+    {%- endif %}
     {%- endfor %}
   </section>
 
@@ -64,7 +76,9 @@
         {%- else -%}{%- assign kind = "Note" -%}{%- endif -%}
       <li class="recent__item">
         <span class="recent__stage">
-          {%- if note.stage -%}<span class="stage-chip stage-chip--{{ note.stage }}">{{ note.stage | capitalize }}</span>{%- endif -%}
+          {%- capture note_stage -%}{%- include stage-of.html note=note -%}{%- endcapture -%}
+          {%- assign note_stage_data = site.data.stages | where: "id", note_stage | first -%}
+          {%- if note_stage_data -%}<span class="stage-chip stage-chip--{{ note_stage_data.id }}">{{ note_stage_data.label }}</span>{%- endif -%}
         </span>
         <div class="recent__body">
           <a class="recent__title" href="{{ note.url | relative_url }}">{{ note.title }}</a>
