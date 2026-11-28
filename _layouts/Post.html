@@ -199,6 +199,20 @@
                 <div class="note-grid">
                     <article class="note-article note-page-section{% if page.format == 'list' %} note-article--list{% endif %}">
                         {%- include Content.html -%}
+                        {%- comment -%} Tending log (#89): optional `log:` in front matter, a list of one-key maps
+                             (YYYY-MM-DD: what I did), oldest first. Nothing renders without one. {%- endcomment -%}
+                        {%- if page.log and page.log.size > 0 -%}
+                        <section class="tending-log" aria-labelledby="tending-log-title">
+                            <h2 class="tending-log__title" id="tending-log-title">Tending log</h2>
+                            <ol class="tending-log__list">
+                                {%- for entry in page.log -%}
+                                {%- for pair in entry -%}
+                                <li><time datetime="{{ pair[0] | date: '%Y-%m-%d' }}">{{ pair[0] | date: '%-d %b %Y' }}</time> <span>{{ pair[1] }}</span></li>
+                                {%- endfor -%}
+                                {%- endfor -%}
+                            </ol>
+                        </section>
+                        {%- endif -%}
                     </article>
                     <aside class="note-sidebar" aria-label="About this note">
                         {%- if valid_stage -%}

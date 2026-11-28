@@ -10,7 +10,9 @@
 #   4. stage: composted needs a non-empty composted_reason
 #   5. composted_reason on a note that isn't composted
 #   6. dormant is computed from `tended`, never written
-#   7. origin is an id in _data/origins.yml, or absent (absent = seed)
+#   7. Rolodex terms (_data/terms.yml) are concepts: sprout, budding or bloom
+#   8. origin is an id in _data/origins.yml, or absent (absent = seed)
+#   log: optional list of one-key maps, YYYY-MM-DD date => non-empty text, oldest first
 Jekyll::Hooks.register :site, :post_read do |site|
   stages  = site.data["stages"] || []
   written = stages.select { |s| s["written"] }.map { |s| s["id"] }
@@ -27,6 +29,26 @@ Jekyll::Hooks.register :site, :post_read do |site|
     origins = (site.data["origins"] || []).map { |o| o["id"] }
     if doc.data.key?("origin") && !origins.include?(doc.data["origin"])
       warn.(doc, "has unknown origin '#{doc.data["origin"]}'. Allowed: #{origins.join(", ")} (or no origin, which means seed)")
+    end
+
+    if doc.data.key?("log")
+      log = doc.data["log"]
+      if !log.is_a?(Array)
+        warn.(doc, "has a log that is not a list. Use `log:` with entries like `- 2026-11-27: what I did`")
+      else
+        prev = nil
+        log.each_with_index do |entry, i|
+          date, text = entry.is_a?(Hash) && entry.size == 1 ? entry.first : [nil, nil]
+          if !date.is_a?(Date)
+            warn.(doc, "log entry #{i + 1} needs one YYYY-MM-DD date key, e.g. `- 2026-11-27: what I did`")
+          elsif !text.is_a?(String) || text.strip.empty?
+            warn.(doc, "log entry #{i + 1} (#{date}) has no text. Say what you did")
+          else
+            warn.(doc, "log entry #{i + 1} (#{date}) is before entry #{i} (#{prev}). Keep the log oldest first") if prev && date < prev
+            prev = date
+          end
+        end
+      end
     end
 
     if stage == "dormant"
@@ -50,5 +72,11 @@ Jekyll::Hooks.register :site, :post_read do |site|
     if stage != "composted" && !reason.empty?
       warn.(doc, "has a composted_reason but stage '#{stage || "none"}'. Set stage: composted or remove composted_reason")
     end
+  end
+
+  term_stages = %w[sprout budding bloom]
+  (site.data["terms"] || []).each do |t|
+    next if t["stage"].nil? || term_stages.include?(t["stage"])
+    Jekyll.logger.warn "Warning:", "stage check: _data/terms.yml term '#{t["term"]}' has stage '#{t["stage"]}'. Terms are concepts: use #{term_stages.join(", ")}"
   end
 end
