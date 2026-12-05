@@ -318,6 +318,22 @@
     url: https://vuejs.org/guide/scaling-up/ssr
     label: "Vue 3 Docs: SSR"
 
+- term: Stubs
+  topics: [Testing, General Dev]
+  stage: sprout
+  added: 2026-12-04
+  my_version: >-
+    Currently distilling.
+  definition: >-
+    A test double that replaces a real dependency and returns predefined responses to calls made during a test. Unlike a mock, a stub doesn't verify how it was called; it only supplies data so the code under test can run.
+  example_lang: js
+  example: |-
+    // Vitest: stub fetch so the test never hits the network
+    vi.stubGlobal('fetch', vi.fn(() =>
+      Promise.resolve({ json: () => Promise.resolve({ name: 'Ada' }) })
+    ))
+  docs: { url: "https://vitest.dev/api/vi.html#vi-stubglobal", label: "Vitest: vi.stubGlobal" }
+
 - term: toReversed()
   topics: [JavaScript]
   stage: budding
