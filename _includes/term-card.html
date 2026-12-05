@@ -30,11 +30,14 @@
     <pre tabindex="0"><code{% if t.example_lang %} class="language-{{ t.example_lang }}"{% endif %}>{{ t.example | escape }}</code></pre>
     {%- endif %}
   </details>
-  {%- if t.docs or t.note %}
+  {%- if t.docs or t.resources or t.note %}
   <footer class="term-card__foot">
     {%- if t.docs %}
     <a class="term-card__link" href="{{ t.docs.url }}" target="_blank" rel="noopener">{{ t.docs.label }} <span aria-hidden="true">↗</span><span class="is-sr-only"> (opens in a new tab)</span></a>
     {%- endif %}
+    {%- for r in t.resources %}
+    <a class="term-card__link" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.label }} <span aria-hidden="true">↗</span><span class="is-sr-only"> (opens in a new tab)</span></a>
+    {%- endfor %}
     {%- if t.note %}
     <a class="term-card__link term-card__link--note" href="{{ t.note | relative_url }}">Full note<span class="is-sr-only">: {{ t.term }}</span> <span aria-hidden="true">→</span></a>
     {%- endif %}

@@ -12,6 +12,8 @@
 #   example:      optional code, written as plain source (no &lt; escaping)
 #   example_lang: optional language label for the example
 #   docs:         optional { url, label }
+#   resources:    optional list of { url, label }: further reading beyond the
+#                 official docs (articles, talks)
 #   note:         optional URL of a full garden note ("Full note →")
 #
 # Data values are printed as-is and never run through Liquid, so Vue's {{ }}
@@ -305,6 +307,8 @@
       <template #header><h2>Title</h2></template>
       <p>Card body content.</p>
     </Card>
+  resources:
+    - { url: "https://dev.to/abbeyperini/slots-slots-slots-everybody-4p5i", label: "Slots, Slots, Slots, Everybody! (Abbey Perini)" }
 
 - term: SSR (Server-Side Rendering)
   topics: [Build & Architecture, Vue 3]
