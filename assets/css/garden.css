@@ -214,9 +214,33 @@ main:focus { outline: none; }
 .garden-nav__brand:hover { color: var(--ink); }
 /* Keeps "Nerando's Learning Garden" on one line beside the toggle and burger on phones. */
 @media (max-width: 420px) {
-    .garden-nav__brand { font-size: 0.95rem; }
+    .garden-nav__brand { font-size: 0.9rem; gap: 0.35rem; }
 }
 .garden-nav__sprout { color: var(--accent); flex: none; }
+/* Version badge (_includes/version-badge.html): outlined, so it never reads as a filled stage chip.
+   --accent on --surface clears 4.5:1 in both themes. */
+.version-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: none;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+}
+.version-badge__icon { flex: none; }
+/* Phones: the outline and glyph don't fit beside the one-line title, so the badge becomes plain text. */
+@media (max-width: 420px) {
+    .version-badge { padding: 0; border: 0; background: none; }
+    .version-badge__icon { display: none; }
+}
 .garden-nav .navbar-menu { background: transparent; }
 .garden-nav .navbar-item {
     color: var(--ink);
