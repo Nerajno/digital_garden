@@ -34,6 +34,7 @@
       <a class="garden-nav__brand" href="{{ '/' | relative_url }}">
         <svg class="garden-nav__sprout" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21v-9m0 0c0-4 3-7 8-7 0 5-3 7-8 7Zm0 0c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>{{ site.heading }}</span>
+        {% include version-badge.html v=site.garden.version %}
       </a>
     </div>
     <div id="garden-nav-menu" class="navbar-menu">

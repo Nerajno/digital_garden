@@ -126,6 +126,10 @@ never hardcode per-note values.
 Every chip shows its stage icon via `{% include stage-icon.html id=... %}` (inline SVG, `currentColor`,
 decorative); a new stage needs a `when` branch there.
 
+**Version badge:** `{% include version-badge.html v="1" %}` renders an outlined "v1" chip (tag glyph +
+mono text, `--accent`). The nav shows it beside the site name from `site.garden.version` in
+`_config.yml`; bump that to change it. On phones it drops to plain text so the name stays on one line.
+
 ## Dates
 
 **`YYYY-MM-DD`** everywhere (front matter, data files, filenames). Older notes still use
